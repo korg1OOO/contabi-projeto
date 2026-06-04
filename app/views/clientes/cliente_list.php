@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Clientes • Contabi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="<?= URL_BASE_CSS ?>/style.css">
+</head>
+<body>
+<?php require_once __DIR__ . '/../partials/sidebar.php'; ?>
+<div class="main-content">
+    <div class="topbar">
+        <span class="page-title">Clientes</span>
+        <a href="<?= URL_BASE ?>/clientes/cadastrar" class="btn btn-primary btn-sm"><i class="bi bi-plus-circle"></i> Novo Cliente</a>
+    </div>
+    <div class="card">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="px-4 py-3">Nome</th>
+                            <th class="px-4 py-3">Tipo de Pessoa</th>
+                            <th class="px-4 py-3">Documento</th>
+                            <th class="px-4 py-3 text-end">Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($clientes)): ?>
+                            <tr><td colspan="4" class="text-center text-muted py-4">Nenhum cliente cadastrado.</td></tr>
+                        <?php else: ?>
+                        <?php foreach ($clientes as $c): ?>
+                            <tr>
+                                <td class="px-4 py-3 align-middle fw-semibold"><?= htmlspecialchars($c['nomeCliente']) ?></td>
+                                <td class="px-4 py-3 align-middle"><?= htmlspecialchars($c['tipoPessoaCliente']) ?></td>
+                                <td class="px-4 py-3 align-middle"><?= htmlspecialchars($c['documentoIdentificadorCliente']) ?></td>
+                                <td class="px-4 py-3 align-middle text-end">
+                                    <a href="<?= URL_BASE ?>/clientes/editar?id=<?= $c['idCliente'] ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                                    <a href="<?= URL_BASE ?>/clientes/excluir?id=<?= $c['idCliente'] ?>" class="btn btn-sm btn-outline-danger" onclick="return confirm('Excluir cliente?')"><i class="bi bi-trash"></i></a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body></html>

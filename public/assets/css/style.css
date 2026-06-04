@@ -1,0 +1,120 @@
+:root {
+    --sidebar-width: 240px;
+}
+
+body {
+    background-color: #f0f2f5;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+.sidebar {
+    width: var(--sidebar-width);
+    min-height: 100vh;
+    background: #1a1f36;
+    position: fixed;
+    top: 0; left: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem 0;
+    z-index: 100;
+}
+
+.sidebar .brand {
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: 700;
+    padding: 0 1.5rem 1.5rem;
+    border-bottom: 1px solid rgba(255,255,255,.1);
+    letter-spacing: .5px;
+}
+
+.sidebar .nav-link {
+    color: rgba(255,255,255,.65);
+    padding: .65rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    font-size: .92rem;
+    transition: all .2s;
+    text-decoration: none;
+}
+
+.sidebar .nav-link:hover,
+.sidebar .nav-link.active {
+    background: rgba(255,255,255,.08);
+    color: #fff;
+    border-left: 3px solid #7c6ff7;
+}
+
+.sidebar .nav-section {
+    color: rgba(255,255,255,.35);
+    font-size: .7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 1.2rem 1.5rem .4rem;
+}
+
+.main-content {
+    margin-left: var(--sidebar-width);
+    padding: 2rem;
+    min-height: 100vh;
+}
+
+.topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.page-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1a1f36;
+}
+
+.card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+}
+
+.table thead th {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: #6b7280;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.badge-status {
+    font-size: .75rem;
+    padding: .3rem .7rem;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.badge-deferido   { background: #d1fae5; color: #065f46; }
+.badge-indeferido { background: #fee2e2; color: #991b1b; }
+.badge-pendente   { background: #fef3c7; color: #92400e; }
+.badge-arquivado  { background: #e5e7eb; color: #374151; }
+
+.btn-primary {
+    background: #7c6ff7;
+    border-color: #7c6ff7;
+}
+.btn-primary:hover {
+    background: #6558e0;
+    border-color: #6558e0;
+}
+
+.prazo-badge {
+    font-size: .78rem;
+    padding: .25rem .65rem;
+    border-radius: 20px;
+}
+
+.prazo-vencido   { background: #fee2e2; color: #991b1b; }
+.prazo-urgente   { background: #fef3c7; color: #92400e; }
+.prazo-ok        { background: #d1fae5; color: #065f46; }
+.prazo-notif     { background: #e0e7ff; color: #3730a3; }
