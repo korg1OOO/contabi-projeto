@@ -1,5 +1,4 @@
 <?php
-
 namespace app\services;
 
 use app\models\Usuario;
@@ -9,21 +8,38 @@ class UsuarioService
 {
     private UsuarioRepository $repository;
 
-    public function __construct() { $this->repository = new UsuarioRepository(); }
+    public function __construct()
+    {
+        $this->repository = new UsuarioRepository();
+    }
 
-    public function getUsuarios(): array { return $this->repository->getUsuarios(); }
+    public function getUsuarios(): array
+    {
+        return $this->repository->getAll();
+    }
 
-    public function getUsuarioById(int $id): array|false { return $this->repository->getUsuarioById($id); }
+    public function getUsuarioById(int $id): ?Usuario
+    {
+        return $this->repository->findById($id);
+    }
 
     public function saveUsuario(Usuario $usuario): bool
     {
-        if ($usuario->getEmailUsuario() && $this->repository->getUsuarioByEmail($usuario->getEmailUsuario())) {
+        // Verifica se já existe usuário com o mesmo CPF
+        if ($this->repository->findByCpf($usuario->getCpf())) {
             return false;
         }
-        return $this->repository->saveUsuario($usuario);
+
+        return $this->repository->save($usuario);
     }
 
-    public function updateUsuario(Usuario $usuario): bool { return $this->repository->updateUsuario($usuario); }
+    public function updateUsuario(Usuario $usuario): bool
+    {
+        return $this->repository->update($usuario);
+    }
 
-    public function deleteUsuario(int $id): bool { return $this->repository->deleteUsuario($id); }
+    public function deleteUsuario(int $id): bool
+    {
+        return $this->repository->delete($id);
+    }
 }

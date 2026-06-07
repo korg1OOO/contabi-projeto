@@ -1,5 +1,4 @@
 <?php
-
 namespace app\controllers;
 
 use app\core\Controller;
@@ -7,26 +6,42 @@ use app\services\AutenticacaoService;
 
 class AutenticacaoController extends Controller
 {
-    private AutenticacaoService $autenticacaoService;
+    private AutenticacaoService $authService;
 
-    public function __construct() { $this->autenticacaoService = new AutenticacaoService(); }
+    public function __construct()
+    {
+        $this->authService = new AutenticacaoService();
+    }
 
-    public function login() { $this->view('autenticacao/login'); }
+    public function login()
+    {
+        $this->view('/autenticacao/login');
+    }
 
     public function logar()
     {
-        $email = $_POST['email'];
-        $senha = $_POST['senha'];
-        if ($this->autenticacaoService->logar($email, $senha)) {
-            $this->redirect(URL_BASE . '/propriedades');
+        $cpf   = $_POST['cpf'] ?? null;
+        $senha = $_POST['senha'] ?? null;
+
+        if (!$cpf || !$senha) {
+            $data['erros'] = ['CPF e senha são obrigatórios.'];
+            $this->view('/autenticacao/login', $data);
+            return;
+        }
+
+        $resultado = $this->authService->logar($cpf, $senha);
+
+        if ($resultado['sucesso']) {
+            $this->redirect(URL_BASE . '/dashboard');
         } else {
-            $this->view('autenticacao/login', ['erros' => 'E-mail ou senha incorretos.']);
+            $data['erros'] = [$resultado['erro']];
+            $this->view('/autenticacao/login', $data);
         }
     }
 
     public function logout()
     {
-        $this->autenticacaoService->logout();
+        $this->authService->logout();
         $this->redirect(URL_BASE . '/login');
     }
 }

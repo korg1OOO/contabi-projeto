@@ -1,5 +1,4 @@
 <?php
-
 namespace app\repositories;
 
 use app\database\ConnectionFactory;
@@ -8,68 +7,73 @@ use PDO;
 
 class UsuarioRepository
 {
-    private PDO $connection;
+    private PDO $conn;
 
-    public function __construct() { $this->connection = ConnectionFactory::getConnection(); }
-
-    public function getUsuarios(): array
+    public function __construct()
     {
-        $stmt = $this->connection->prepare("SELECT * FROM usuario");
-        $stmt->execute();
-        return $stmt->fetchAll();
+        $this->conn = ConnectionFactory::getConnection();
     }
 
-    public function getUsuarioById(int $id): array|false
+    public function findByCpf(string $cpf): ?Usuario
     {
-        $stmt = $this->connection->prepare("SELECT * FROM usuario WHERE idUsuario = :id");
-        $stmt->bindValue(':id', $id);
-        $stmt->execute();
-        return $stmt->fetch();
+        $cpf = preg_replace('/[^0-9]/', '', $cpf);
+        $stmt = $this->conn->prepare("SELECT * FROM usuarios WHERE cpf = :cpf AND ativo = 1 LIMIT 1");
+        $stmt->execute(['cpf' => $cpf]);
+        $data = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $data ? Usuario::fromArray($data) : null;
     }
 
-    public function getUsuarioByEmail(string $email): Usuario|false
+    public function findById(int $id): ?Usuario
     {
-        $stmt = $this->connection->prepare("SELECT * FROM usuario WHERE emailUsuario = :email");
-        $stmt->bindValue(':email', $email);
-        $stmt->execute();
-        $dados = $stmt->fetch();
-        return $dados ? Usuario::arrayParaObjeto($dados) : false;
+        $stmt = $this->conn->prepare("SELECT * FROM usuarios WHERE id = :id");
+        $stmt->execute(['id' => $id]);
+        $data = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $data ? Usuario::fromArray($data) : null;
     }
 
-    public function saveUsuario(Usuario $u): bool
+    public function getAll(): array
     {
-        $sql  = "INSERT INTO usuario (nomeUsuario, emailUsuario, telefoneUsuario, senhaUsuario, tipoPessoaUsuario, documentoIdentificadorUsuario, registroProfissionalUsuario, comprovanteDomicilioUsuario) VALUES (:nome, :email, :tel, :senha, :tipo, :doc, :reg, :comp)";
-        $stmt = $this->connection->prepare($sql);
-        $stmt->bindValue(':nome',  $u->getNomeUsuario());
-        $stmt->bindValue(':email', $u->getEmailUsuario());
-        $stmt->bindValue(':tel',   $u->getTelefoneUsuario());
-        $stmt->bindValue(':senha', password_hash($u->getSenhaUsuario(), PASSWORD_BCRYPT));
-        $stmt->bindValue(':tipo',  $u->getTipoPessoaUsuario());
-        $stmt->bindValue(':doc',   $u->getDocumentoIdentificadorUsuario());
-        $stmt->bindValue(':reg',   $u->getRegistroProfissionalUsuario());
-        $stmt->bindValue(':comp',  $u->getComprovanteDomicilioUsuario());
-        return $stmt->execute();
+        $stmt = $this->conn->query("SELECT * FROM usuarios ORDER BY nome");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function updateUsuario(Usuario $u): bool
+    public function save(Usuario $usuario): bool
     {
-        $sql  = "UPDATE usuario SET nomeUsuario=:nome, emailUsuario=:email, telefoneUsuario=:tel, tipoPessoaUsuario=:tipo, documentoIdentificadorUsuario=:doc, registroProfissionalUsuario=:reg, comprovanteDomicilioUsuario=:comp WHERE idUsuario=:id";
-        $stmt = $this->connection->prepare($sql);
-        $stmt->bindValue(':nome',  $u->getNomeUsuario());
-        $stmt->bindValue(':email', $u->getEmailUsuario());
-        $stmt->bindValue(':tel',   $u->getTelefoneUsuario());
-        $stmt->bindValue(':tipo',  $u->getTipoPessoaUsuario());
-        $stmt->bindValue(':doc',   $u->getDocumentoIdentificadorUsuario());
-        $stmt->bindValue(':reg',   $u->getRegistroProfissionalUsuario());
-        $stmt->bindValue(':comp',  $u->getComprovanteDomicilioUsuario());
-        $stmt->bindValue(':id',    $u->getIdUsuario());
-        return $stmt->execute();
+        $sql = "INSERT INTO usuarios (nome, cpf, email, telefone, senha, perfil, ativo) 
+                VALUES (:nome, :cpf, :email, :telefone, :senha, :perfil, :ativo)";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([
+            'nome'     => $usuario->getNome(),
+            'cpf'      => $usuario->getCpf(),
+            'email'    => $usuario->getEmail(),
+            'telefone' => $usuario->getTelefone(),
+            'senha'    => password_hash($usuario->getSenha(), PASSWORD_DEFAULT),
+            'perfil'   => $usuario->getPerfil(),
+            'ativo'    => $usuario->isAtivo() ? 1 : 0
+        ]);
     }
 
-    public function deleteUsuario(int $id): bool
+    public function update(Usuario $usuario): bool
     {
-        $stmt = $this->connection->prepare("DELETE FROM usuario WHERE idUsuario = :id");
-        $stmt->bindValue(':id', $id);
-        return $stmt->execute();
+        $sql = "UPDATE usuarios SET 
+                    nome = :nome, 
+                    email = :email, 
+                    telefone = :telefone, 
+                    perfil = :perfil 
+                WHERE id = :id";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([
+            'nome'     => $usuario->getNome(),
+            'email'    => $usuario->getEmail(),
+            'telefone' => $usuario->getTelefone(),
+            'perfil'   => $usuario->getPerfil(),
+            'id'       => $usuario->getId()
+        ]);
+    }
+
+    public function delete(int $id): bool
+    {
+        $stmt = $this->conn->prepare("DELETE FROM usuarios WHERE id = :id");
+        return $stmt->execute(['id' => $id]);
     }
 }

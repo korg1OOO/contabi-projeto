@@ -1,60 +1,59 @@
 <?php
-
 namespace app\repositories;
 
 use app\database\ConnectionFactory;
-use app\models\Cliente;
 use PDO;
 
 class ClienteRepository
 {
-    private PDO $connection;
+    private PDO $conn;
 
-    public function __construct() { $this->connection = ConnectionFactory::getConnection(); }
-
-    public function getClientes(): array
+    public function __construct()
     {
-        $stmt = $this->connection->prepare("SELECT * FROM cliente");
-        $stmt->execute();
-        return $stmt->fetchAll();
+        $this->conn = ConnectionFactory::getConnection();
+    }
+
+    public function getClientes(?int $usuarioId = null): array
+    {
+        if ($usuarioId) {
+            $stmt = $this->conn->prepare("SELECT * FROM clientes WHERE usuario_id = :usuarioId ORDER BY nome ASC");
+            $stmt->execute(['usuarioId' => $usuarioId]);
+        } else {
+            $stmt = $this->conn->prepare("SELECT * FROM clientes ORDER BY nome ASC");
+            $stmt->execute();
+        }
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function getClienteById(int $id): array|false
     {
-        $stmt = $this->connection->prepare("SELECT * FROM cliente WHERE idCliente = :id");
-        $stmt->bindValue(':id', $id);
-        $stmt->execute();
-        return $stmt->fetch();
+        $stmt = $this->conn->prepare("SELECT * FROM clientes WHERE id = :id");
+        $stmt->execute(['id' => $id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function saveCliente(Cliente $c): bool
+    public function saveCliente(array $data): bool
     {
-        $sql  = "INSERT INTO cliente (Usuario_idUsuario, nomeCliente, tipoPessoaCliente, documentoIdentificadorCliente, procuracaoAnexaCliente) VALUES (:uid, :nome, :tipo, :doc, :proc)";
-        $stmt = $this->connection->prepare($sql);
-        $stmt->bindValue(':uid',  $c->getUsuarioIdUsuario());
-        $stmt->bindValue(':nome', $c->getNomeCliente());
-        $stmt->bindValue(':tipo', $c->getTipoPessoaCliente());
-        $stmt->bindValue(':doc',  $c->getDocumentoIdentificadorCliente());
-        $stmt->bindValue(':proc', $c->getProcuracaoAnexaCliente());
-        return $stmt->execute();
+        $sql = "INSERT INTO clientes (usuario_id, nome, tipo_pessoa, cpf_cnpj, email, telefone, endereco, observacoes) 
+                VALUES (:usuario_id, :nome, :tipo_pessoa, :cpf_cnpj, :email, :telefone, :endereco, :observacoes)";
+        
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute($data);
     }
 
-    public function updateCliente(Cliente $c): bool
+    public function updateCliente(array $data): bool
     {
-        $sql  = "UPDATE cliente SET nomeCliente=:nome, tipoPessoaCliente=:tipo, documentoIdentificadorCliente=:doc, procuracaoAnexaCliente=:proc WHERE idCliente=:id";
-        $stmt = $this->connection->prepare($sql);
-        $stmt->bindValue(':nome', $c->getNomeCliente());
-        $stmt->bindValue(':tipo', $c->getTipoPessoaCliente());
-        $stmt->bindValue(':doc',  $c->getDocumentoIdentificadorCliente());
-        $stmt->bindValue(':proc', $c->getProcuracaoAnexaCliente());
-        $stmt->bindValue(':id',   $c->getIdCliente());
-        return $stmt->execute();
+        $sql = "UPDATE clientes SET nome = :nome, tipo_pessoa = :tipo_pessoa, cpf_cnpj = :cpf_cnpj, 
+                email = :email, telefone = :telefone, endereco = :endereco, observacoes = :observacoes 
+                WHERE id = :id";
+        
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute($data);
     }
 
     public function deleteCliente(int $id): bool
     {
-        $stmt = $this->connection->prepare("DELETE FROM cliente WHERE idCliente = :id");
-        $stmt->bindValue(':id', $id);
-        return $stmt->execute();
+        $stmt = $this->conn->prepare("DELETE FROM clientes WHERE id = :id");
+        return $stmt->execute(['id' => $id]);
     }
 }

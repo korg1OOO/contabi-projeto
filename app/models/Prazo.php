@@ -1,32 +1,41 @@
 <?php
-
 namespace app\models;
 
 class Prazo
 {
-    private int $idPrazo;
-    private string $dataVencimentoPrazo;
-    private bool $foiNotificadoPrazo;
-    private string $dataInicioPrazo;
+    private int $id;
+    private ?int $marcaId = null;
+    private ?int $patenteId = null;
+    private string $tipo;
+    private string $dataVencimento;
+    private ?string $dataAlerta30 = null;
+    private ?string $dataAlerta15 = null;
+    private ?string $dataAlerta7 = null;
+    private bool $notificado = false;
+    private string $status = 'pendente';
+    private ?string $observacoes = null;
 
-    public function __construct(int $id, string $dataVencimentoPrazo, bool $foiNotificadoPrazo, string $dataInicioPrazo)
+    public function getId(): int { return $this->id; }
+    public function getMarcaId(): ?int { return $this->marcaId; }
+    public function getPatenteId(): ?int { return $this->patenteId; }
+    public function getTipo(): string { return $this->tipo; }
+    public function getDataVencimento(): string { return $this->dataVencimento; }
+    public function getStatus(): string { return $this->status; }
+
+    public static function fromArray(array $data): self
     {
-        $this->idPrazo             = $id;
-        $this->dataVencimentoPrazo = $dataVencimentoPrazo;
-        $this->foiNotificadoPrazo  = $foiNotificadoPrazo;
-        $this->dataInicioPrazo     = $dataInicioPrazo;
-    }
-
-    public function getIdPrazo(): int { return $this->idPrazo; }
-    public function getDataVencimentoPrazo(): string { return $this->dataVencimentoPrazo; }
-    public function getFoiNotificadoPrazo(): bool { return $this->foiNotificadoPrazo; }
-    public function getDataInicioPrazo(): string { return $this->dataInicioPrazo; }
-    public function setDataVencimentoPrazo(string $v): self { $this->dataVencimentoPrazo = $v; return $this; }
-    public function setFoiNotificadoPrazo(bool $v): self { $this->foiNotificadoPrazo = $v; return $this; }
-    public function setDataInicioPrazo(string $v): self { $this->dataInicioPrazo = $v; return $this; }
-
-    public static function arrayParaObjeto(array $d): self
-    {
-        return new self($d['idPrazo'], $d['dataVencimentoPrazo'], (bool) $d['foiNotificadoPrazo'], $d['dataInicioPrazo']);
+        $prazo = new self();
+        $prazo->id = (int) $data['id'];
+        $prazo->marcaId = $data['marca_id'] ? (int)$data['marca_id'] : null;
+        $prazo->patenteId = $data['patente_id'] ? (int)$data['patente_id'] : null;
+        $prazo->tipo = $data['tipo'];
+        $prazo->dataVencimento = $data['data_vencimento'];
+        $prazo->dataAlerta30 = $data['data_alerta_30'] ?? null;
+        $prazo->dataAlerta15 = $data['data_alerta_15'] ?? null;
+        $prazo->dataAlerta7 = $data['data_alerta_7'] ?? null;
+        $prazo->notificado = (bool) $data['notificado'];
+        $prazo->status = $data['status'];
+        $prazo->observacoes = $data['observacoes'] ?? null;
+        return $prazo;
     }
 }

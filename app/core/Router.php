@@ -5,7 +5,7 @@ namespace app\core;
 class Router
 {
     private array $routes = [];
-
+    
     public function get($route, $action)
     {
         $this->routes[] = ['method' => 'get', 'route' => $route, 'action' => $action];

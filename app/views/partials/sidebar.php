@@ -2,17 +2,33 @@
     <div class="brand"><i class="bi bi-c-circle-fill me-2"></i>Contabi</div>
 
     <div class="nav-section">Principal</div>
-    <a href="<?= URL_BASE ?>/propriedades" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/propriedades') ? 'active' : '' ?>">
-        <i class="bi bi-file-earmark-text"></i> Propriedades
+    
+    <a href="<?= URL_BASE ?>/dashboard" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/dashboard') ? 'active' : '' ?>">
+        <i class="bi bi-speedometer2"></i> Dashboard
     </a>
+    
     <a href="<?= URL_BASE ?>/clientes" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/clientes') ? 'active' : '' ?>">
         <i class="bi bi-people"></i> Clientes
     </a>
 
-    <div class="nav-section">Administração</div>
-    <a href="<?= URL_BASE ?>/usuarios" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/usuarios') ? 'active' : '' ?>">
-        <i class="bi bi-person-gear"></i> Usuários
+    <a href="<?= URL_BASE ?>/prazos" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/prazos') ? 'active' : '' ?>">
+        <i class="bi bi-calendar-event"></i> Calendário
     </a>
+
+    <a href="<?= URL_BASE ?>/rpi/listar" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/rpi') ? 'active' : '' ?>">
+        <i class="bi bi-file-earmark-text"></i> Despachos RPI
+    </a>
+
+    <a href="<?= URL_BASE ?>/busca/colisoes" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/busca') ? 'active' : '' ?>">
+        <i class="bi bi-search"></i> Busca de Colidências
+    </a>
+
+    <?php if (isset($_SESSION['usuario']) && $_SESSION['usuario']['perfil'] === 'administrador'): ?>
+        <div class="nav-section">Administração</div>
+        <a href="<?= URL_BASE ?>/usuarios" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/usuarios') ? 'active' : '' ?>">
+            <i class="bi bi-person-gear"></i> Usuários
+        </a>
+    <?php endif; ?>
 
     <div class="mt-auto">
         <a href="<?= URL_BASE ?>/logout" class="nav-link">

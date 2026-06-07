@@ -1,23 +1,26 @@
 <?php
-
 namespace app\controllers;
 
 use app\core\Controller;
-use app\helpers\Validador;
-use app\models\Cliente;
-use app\services\ClienteService;
-use app\services\UploadService;
+use app\repositories\ClienteRepository;
 
 class ClienteController extends Controller
 {
-    private ClienteService $service;
+    private ClienteRepository $repository;
 
-    public function __construct() { $this->service = new ClienteService(); }
+    public function __construct()
+    {
+        $this->repository = new ClienteRepository();
+    }
 
     public function index()
     {
         $this->autenticacaoRequired();
-        $data['clientes'] = $this->service->getClientes();
+        $usuario = $this->usuarioLogado();
+        $isAdmin = $this->isAdmin();
+        $usuarioId = $isAdmin ? null : $usuario['id'];
+
+        $data['clientes'] = $this->repository->getClientes($usuarioId);
         $this->view('clientes/cliente_list', $data);
     }
 
@@ -30,64 +33,55 @@ class ClienteController extends Controller
     public function salvar()
     {
         $this->autenticacaoRequired();
-        $validador  = new Validador();
-        $uploadService = new UploadService();
+        $usuario = $this->usuarioLogado();
 
-        $nome      = filter_input(INPUT_POST, 'nomeCliente', FILTER_SANITIZE_SPECIAL_CHARS);
-        $tipo      = $_POST['tipoPessoaCliente'] ?? '';
-        $documento = $_POST['documentoIdentificadorCliente'] ?? '';
-        $procuracao = '';
-        $usuarioId = $_SESSION['usuario_logado']->getIdUsuario();
+        $data = [
+            'usuario_id'  => $usuario['id'],
+            'nome'        => trim($_POST['nome'] ?? ''),
+            'tipo_pessoa' => $_POST['tipo_pessoa'] ?? 'PJ',
+            'cpf_cnpj'    => trim($_POST['cpf_cnpj'] ?? ''),
+            'email'       => trim($_POST['email'] ?? ''),
+            'telefone'    => trim($_POST['telefone'] ?? ''),
+            'endereco'    => trim($_POST['endereco'] ?? ''),
+            'observacoes' => trim($_POST['observacoes'] ?? '')
+        ];
 
-        if (!empty($_FILES['procuracaoAnexaCliente']['name'])) {
-            try {
-                $procuracao = $uploadService->upload($_FILES['procuracaoAnexaCliente']);
-            } catch (\Exception $e) {
-                $data['erros']['procuracaoAnexaCliente'] = $e->getMessage();
-            }
-        }
-
-        $validador->obrigatorio('nomeCliente', $nome);
-        $validador->obrigatorio('documentoIdentificadorCliente', $documento);
-
-        if ($validador->temErros() || isset($data['erros'])) {
-            $data['cliente'] = $_POST;
-            $data['erros']   = array_merge($data['erros'] ?? [], $validador->getErros());
-            $this->view('clientes/cliente_create', $data);
-            return;
-        }
-
-        $cliente = new Cliente(0, $usuarioId, $nome, $tipo, $documento, $procuracao);
-        $this->service->saveCliente($cliente);
+        $this->repository->saveCliente($data);
         $this->redirect(URL_BASE . '/clientes');
     }
 
     public function editar()
     {
         $this->autenticacaoRequired();
-        $data['cliente'] = $this->service->getClienteById($_GET['id']);
+        $id = (int)($_GET['id'] ?? 0);
+        $data['cliente'] = $this->repository->getClienteById($id);
         $this->view('clientes/cliente_edit', $data);
     }
 
     public function atualizar()
     {
         $this->autenticacaoRequired();
-        $cliente = new Cliente(
-            $_POST['idCliente'],
-            $_SESSION['usuario_logado']->getIdUsuario(),
-            $_POST['nomeCliente'],
-            $_POST['tipoPessoaCliente'],
-            $_POST['documentoIdentificadorCliente'],
-            $_POST['procuracaoAnexaCliente'] ?? ''
-        );
-        $this->service->updateCliente($cliente);
+
+        $data = [
+            'id'          => (int)($_POST['id'] ?? 0),
+            'nome'        => trim($_POST['nome'] ?? ''),
+            'tipo_pessoa' => $_POST['tipo_pessoa'] ?? 'PJ',
+            'cpf_cnpj'    => trim($_POST['cpf_cnpj'] ?? ''),
+            'email'       => trim($_POST['email'] ?? ''),
+            'telefone'    => trim($_POST['telefone'] ?? ''),
+            'endereco'    => trim($_POST['endereco'] ?? ''),
+            'observacoes' => trim($_POST['observacoes'] ?? '')
+        ];
+
+        $this->repository->updateCliente($data);
         $this->redirect(URL_BASE . '/clientes');
     }
 
     public function excluir()
     {
         $this->autenticacaoRequired();
-        $this->service->deleteCliente($_GET['id']);
+        $id = (int)($_GET['id'] ?? 0);
+        $this->repository->deleteCliente($id);
         $this->redirect(URL_BASE . '/clientes');
     }
 }

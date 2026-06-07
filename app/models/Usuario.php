@@ -1,72 +1,66 @@
 <?php
-
 namespace app\models;
 
 class Usuario
 {
-    private int $idUsuario;
-    private string $nomeUsuario;
-    private ?string $emailUsuario;
-    private string $telefoneUsuario;
-    private string $senhaUsuario;
-    private string $tipoPessoaUsuario;
-    private string $documentoIdentificadorUsuario;
-    private string $registroProfissionalUsuario;
-    private string $comprovanteDomicilioUsuario;
+    private int $id;
+    private string $nome;
+    private string $cpf;
+    private ?string $email;
+    private ?string $telefone;
+    private string $senha;
+    private string $perfil;           
+    private bool $ativo;
+    private string $criado;
+    private string $alterado;
 
     public function __construct(
-        int $idUsuario,
-        string $nomeUsuario,
-        ?string $emailUsuario,
-        string $telefoneUsuario,
-        string $senhaUsuario,
-        string $tipoPessoaUsuario,
-        string $documentoIdentificadorUsuario,
-        string $registroProfissionalUsuario,
-        string $comprovanteDomicilioUsuario
+        int $id,
+        string $nome,
+        string $cpf,
+        ?string $email,
+        ?string $telefone,
+        string $senha,
+        string $perfil,
+        bool $ativo = true
     ) {
-        $this->idUsuario                      = $idUsuario;
-        $this->nomeUsuario                    = $nomeUsuario;
-        $this->emailUsuario                   = $emailUsuario;
-        $this->telefoneUsuario                = $telefoneUsuario;
-        $this->senhaUsuario                   = $senhaUsuario;
-        $this->tipoPessoaUsuario              = $tipoPessoaUsuario;
-        $this->documentoIdentificadorUsuario  = $documentoIdentificadorUsuario;
-        $this->registroProfissionalUsuario    = $registroProfissionalUsuario;
-        $this->comprovanteDomicilioUsuario    = $comprovanteDomicilioUsuario;
+        $this->id       = $id;
+        $this->nome     = $nome;
+        $this->cpf      = $cpf;
+        $this->email    = $email;
+        $this->telefone = $telefone;
+        $this->senha    = $senha;
+        $this->perfil   = $perfil;
+        $this->ativo    = $ativo;
     }
 
-    public function getIdUsuario(): int { return $this->idUsuario; }
-    public function getNomeUsuario(): string { return $this->nomeUsuario; }
-    public function getEmailUsuario(): ?string { return $this->emailUsuario; }
-    public function getTelefoneUsuario(): string { return $this->telefoneUsuario; }
-    public function getSenhaUsuario(): string { return $this->senhaUsuario; }
-    public function getTipoPessoaUsuario(): string { return $this->tipoPessoaUsuario; }
-    public function getDocumentoIdentificadorUsuario(): string { return $this->documentoIdentificadorUsuario; }
-    public function getRegistroProfissionalUsuario(): string { return $this->registroProfissionalUsuario; }
-    public function getComprovanteDomicilioUsuario(): string { return $this->comprovanteDomicilioUsuario; }
+    public function getId(): int { return $this->id; }
+    public function getNome(): string { return $this->nome; }
+    public function getCpf(): string { return $this->cpf; }
+    public function getEmail(): ?string { return $this->email; }
+    public function getTelefone(): ?string { return $this->telefone; }
+    public function getSenha(): string { return $this->senha; }
+    public function getPerfil(): string { return $this->perfil; }
+    public function isAtivo(): bool { return $this->ativo; }
 
-    public function setNomeUsuario(string $v): self { $this->nomeUsuario = $v; return $this; }
-    public function setEmailUsuario(?string $v): self { $this->emailUsuario = $v; return $this; }
-    public function setTelefoneUsuario(string $v): self { $this->telefoneUsuario = $v; return $this; }
-    public function setSenhaUsuario(string $v): self { $this->senhaUsuario = $v; return $this; }
-    public function setTipoPessoaUsuario(string $v): self { $this->tipoPessoaUsuario = $v; return $this; }
-    public function setDocumentoIdentificadorUsuario(string $v): self { $this->documentoIdentificadorUsuario = $v; return $this; }
-    public function setRegistroProfissionalUsuario(string $v): self { $this->registroProfissionalUsuario = $v; return $this; }
-    public function setComprovanteDomicilioUsuario(string $v): self { $this->comprovanteDomicilioUsuario = $v; return $this; }
+    public function setNome(string $v): self { $this->nome = $v; return $this; }
+    public function setCpf(string $v): self { $this->cpf = $v; return $this; }
+    public function setEmail(?string $v): self { $this->email = $v; return $this; }
+    public function setTelefone(?string $v): self { $this->telefone = $v; return $this; }
+    public function setSenha(string $v): self { $this->senha = $v; return $this; }
+    public function setPerfil(string $v): self { $this->perfil = $v; return $this; }
 
-    public static function arrayParaObjeto(array $d): self
+    public static function fromArray(array $d): self
     {
         return new self(
-            $d['idUsuario'],
-            $d['nomeUsuario'],
-            $d['emailUsuario'] ?? null,
-            $d['telefoneUsuario'],
-            $d['senhaUsuario'],
-            $d['tipoPessoaUsuario'],
-            $d['documentoIdentificadorUsuario'],
-            $d['registroProfissionalUsuario'],
-            $d['comprovanteDomicilioUsuario']
+            (int)$d['id'],
+            $d['nome'],
+            $d['cpf'],
+            $d['email'] ?? null,
+            $d['telefone'] ?? null,
+            $d['senha'],
+            $d['perfil'],
+            (bool)($d['ativo'] ?? true)
         );
     }
 }

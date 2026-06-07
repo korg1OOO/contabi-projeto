@@ -6,26 +6,50 @@ class Controller
 {
     public function view(string $view, ?array $data = null)
     {
-        if ($data) { extract($data); }
-        $path = __DIR__ . "/../views/$view.php";
+        if ($data) {
+            extract($data);
+        }
+
+        $path = __DIR__ . "/../views/{$view}.php";
+
         if (file_exists($path)) {
             require_once $path;
         } else {
-            print 'A view solicitada não foi encontrada: ' . $view;
+            echo "View não encontrada: {$view}";
         }
     }
 
     public function redirect(string $url)
     {
-        header('location: ' . $url);
+        header("Location: {$url}");
         exit();
     }
 
     public function autenticacaoRequired()
     {
-        if (!isset($_SESSION['usuario_logado'])) {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION['usuario'])) {
             $this->redirect(URL_BASE . '/login');
         }
+
         return true;
+    }
+
+    public function usuarioLogado(): ?array
+    {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        return $_SESSION['usuario'] ?? null;
+    }
+
+    public function isAdmin(): bool
+    {
+        $user = $this->usuarioLogado();
+        return $user && ($user['perfil'] ?? '') === 'administrador';
     }
 }
