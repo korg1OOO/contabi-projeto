@@ -251,3 +251,17 @@ INSERT INTO classes_nice (classe, descricao) VALUES
 (43, 'Serviços de restauração (alimentação); hospedagem temporária'),
 (44, 'Serviços médicos; serviços veterinários; serviços de higiene e de beleza para seres humanos ou animais; serviços de agricultura, horticultura e silvicultura'),
 (45, 'Serviços jurídicos; serviços de segurança para a proteção de bens e indivíduos; serviços pessoais e sociais prestados por terceiros para satisfazer necessidades individuais');
+CREATE TABLE IF NOT EXISTS relatorios_automaticos (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    usuario_id INT NOT NULL,
+    titulo VARCHAR(200) NOT NULL,
+    arquivo VARCHAR(255) NOT NULL,
+    periodo_inicial DATE NOT NULL,
+    periodo_final DATE NOT NULL,
+    criado TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_relatorios_automaticos_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE ON UPDATE CASCADE,
+    INDEX idx_relatorios_automaticos_usuario (usuario_id),
+    INDEX idx_relatorios_automaticos_criado (criado)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+ALTER TABLE despachos_rpi ADD UNIQUE KEY uk_despacho_rpi (numero_revista, numero_processo, codigo_despacho);

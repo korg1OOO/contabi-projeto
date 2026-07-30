@@ -4,6 +4,7 @@ namespace app\controllers;
 use app\core\Controller;
 use app\repositories\ClienteRepository;
 use app\repositories\RelatorioRepository;
+use app\repositories\RelatorioAutomaticoRepository;
 use app\services\SimplePdfService;
 
 class RelatorioController extends Controller
@@ -20,7 +21,8 @@ class RelatorioController extends Controller
         $this->autenticacaoRequired();
         $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
         $this->view('relatorios/relatorio_index', [
-            'clientes' => (new ClienteRepository())->getClientes($usuarioId)
+            'clientes' => (new ClienteRepository())->getClientes($usuarioId),
+            'relatoriosAutomaticos' => (new RelatorioAutomaticoRepository())->listar($usuarioId)
         ]);
     }
 
