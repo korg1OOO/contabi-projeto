@@ -47,6 +47,20 @@ $router->post('/usuarios/atualizar', 'UsuarioController@atualizar');
 $router->get('/usuarios/excluir',    'UsuarioController@excluir');
 
 $router->get('/prazos', 'PrazoController@index');
+$router->get('/prazos/cadastrar', 'PrazoController@cadastrar');
+$router->post('/prazos/salvar', 'PrazoController@salvar');
+$router->get('/prazos/editar', 'PrazoController@editar');
+$router->post('/prazos/atualizar', 'PrazoController@atualizar');
+$router->post('/prazos/concluir', 'PrazoController@concluir');
+$router->post('/prazos/excluir', 'PrazoController@excluir');
+
+$router->get('/notificacoes', 'NotificacaoController@index');
+$router->post('/notificacoes/marcar-lida', 'NotificacaoController@marcarLida');
+$router->post('/notificacoes/marcar-todas', 'NotificacaoController@marcarTodas');
+
+$router->get('/relatorios', 'RelatorioController@index');
+$router->get('/relatorios/visualizar', 'RelatorioController@visualizar');
+$router->get('/relatorios/pdf', 'RelatorioController@pdf');
 
 $router->get('/busca/colisoes', 'BuscaColisaoController@buscar');
 

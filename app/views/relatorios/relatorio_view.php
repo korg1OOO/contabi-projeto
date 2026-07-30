@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= htmlspecialchars($titulo) ?> • Contabi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="<?= URL_BASE_CSS ?>/style.css">
+</head>
+<body>
+<?php require_once __DIR__ . '/../partials/sidebar.php'; ?>
+
+<div class="main-content">
+    <div class="topbar">
+        <div>
+            <span class="page-title"><?= htmlspecialchars($titulo) ?></span>
+            <div class="text-muted small"><?= count($dados) ?> registro(s)</div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="<?= URL_BASE ?>/relatorios" class="btn btn-light">Voltar</a>
+            <a
+                href="<?= URL_BASE ?>/relatorios/pdf?<?= http_build_query(array_merge(['tipo' => $tipo], $filtros)) ?>"
+                class="btn btn-primary"
+            >
+                <i class="bi bi-file-earmark-pdf me-1"></i>
+                Baixar PDF
+            </a>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-striped mb-0">
+                <thead>
+                    <tr>
+                        <?php if ($dados): ?>
+                            <?php foreach (array_keys($dados[0]) as $coluna): ?>
+                                <th><?= htmlspecialchars($coluna) ?></th>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (!$dados): ?>
+                        <tr>
+                            <td class="text-center text-muted py-5">
+                                Nenhum registro encontrado para os filtros informados.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+
+                    <?php foreach ($dados as $linha): ?>
+                        <tr>
+                            <?php foreach ($linha as $valor): ?>
+                                <td><?= htmlspecialchars((string) $valor) ?></td>
+                            <?php endforeach; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

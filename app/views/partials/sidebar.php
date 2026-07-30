@@ -10,6 +10,8 @@
     <a href="<?= URL_BASE ?>/prazos" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/prazos') ? 'active' : '' ?>"><i class="bi bi-calendar-event"></i> Agenda</a>
     <a href="<?= URL_BASE ?>/rpi/listar" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/rpi') ? 'active' : '' ?>"><i class="bi bi-file-earmark-text"></i> Despachos RPI</a>
     <a href="<?= URL_BASE ?>/busca/colisoes" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/busca') ? 'active' : '' ?>"><i class="bi bi-search"></i> Colidências</a>
+    <a href="<?= URL_BASE ?>/relatorios" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/relatorios') ? 'active' : '' ?>"><i class="bi bi-file-earmark-bar-graph"></i> Relatórios</a>
+    <a href="<?= URL_BASE ?>/notificacoes" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/notificacoes') ? 'active' : '' ?>"><i class="bi bi-bell"></i> Notificações</a>
     <?php if (isset($_SESSION['usuario']) && $_SESSION['usuario']['perfil'] === 'administrador'): ?>
         <div class="nav-section">Administração</div>
         <a href="<?= URL_BASE ?>/usuarios" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/usuarios') ? 'active' : '' ?>"><i class="bi bi-person-gear"></i> Usuários</a>
