@@ -26,6 +26,16 @@ body {
     padding: 0 1.5rem 1.5rem;
     border-bottom: 1px solid rgba(255,255,255,.1);
     letter-spacing: .5px;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+}
+
+.sidebar .brand-logo {
+    width: 38px;
+    height: 38px;
+    object-fit: contain;
+    flex: 0 0 auto;
 }
 
 .sidebar .nav-link {

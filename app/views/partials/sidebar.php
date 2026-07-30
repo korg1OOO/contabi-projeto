@@ -1,5 +1,5 @@
 <nav class="sidebar">
-    <div class="brand"><i class="bi bi-c-circle-fill me-2"></i>Contabi</div>
+    <div class="brand"><img src="<?= URL_BASE ?>/assets/images/logo-contabi.png" alt="Logo Contabi" class="brand-logo">Contabi</div>
     <div class="nav-section">Principal</div>
     <a href="<?= URL_BASE ?>/dashboard" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/dashboard') ? 'active' : '' ?>"><i class="bi bi-speedometer2"></i> Dashboard</a>
     <a href="<?= URL_BASE ?>/clientes" class="nav-link <?= str_contains($_SERVER['REQUEST_URI'], '/clientes') ? 'active' : '' ?>"><i class="bi bi-people"></i> Clientes</a>
