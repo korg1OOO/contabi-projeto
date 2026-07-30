@@ -75,9 +75,9 @@ class PrazoService
             'patente_id'      => $patenteId,
             'tipo'            => $tipo,
             'data_vencimento' => $dataVencimento,
-            'data_alerta_30'  => $dataVenc->modify('-30 days')->format('Y-m-d'),
-            'data_alerta_15'  => $dataVenc->modify('-15 days')->format('Y-m-d'),
-            'data_alerta_7'   => $dataVenc->modify('-7 days')->format('Y-m-d'),
+            'data_alerta_30'  => (clone $dataVenc)->modify('-30 days')->format('Y-m-d'),
+            'data_alerta_15'  => (clone $dataVenc)->modify('-15 days')->format('Y-m-d'),
+            'data_alerta_7'   => (clone $dataVenc)->modify('-7 days')->format('Y-m-d'),
             'status'          => 'pendente',
             'observacoes'     => null
         ];

@@ -16,7 +16,8 @@
     </div>
     <div class="card col-lg-7">
         <div class="card-body p-4">
-            <form action="<?= URL_BASE ?>/clientes/salvar" method="post" enctype="multipart/form-data">
+            <form action="<?= URL_BASE ?>
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">/clientes/salvar" method="post" enctype="multipart/form-data">
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Nome</label>
                     <input type="text" name="nomeCliente" class="form-control" value="<?= htmlspecialchars($cliente['nomeCliente'] ?? '') ?>">

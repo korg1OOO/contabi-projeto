@@ -16,7 +16,8 @@
     </div>
     <div class="card col-lg-7">
         <div class="card-body p-4">
-            <form action="<?= URL_BASE ?>/clientes/atualizar" method="post">
+            <form action="<?= URL_BASE ?>
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">/clientes/atualizar" method="post">
                 <input type="hidden" name="idCliente" value="<?= $cliente['idCliente'] ?>">
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Nome</label>

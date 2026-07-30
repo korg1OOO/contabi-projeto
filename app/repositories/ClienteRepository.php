@@ -15,45 +15,57 @@ class ClienteRepository
 
     public function getClientes(?int $usuarioId = null): array
     {
-        if ($usuarioId) {
-            $stmt = $this->conn->prepare("SELECT * FROM clientes WHERE usuario_id = :usuarioId ORDER BY nome ASC");
-            $stmt->execute(['usuarioId' => $usuarioId]);
-        } else {
-            $stmt = $this->conn->prepare("SELECT * FROM clientes ORDER BY nome ASC");
-            $stmt->execute();
+        $sql = 'SELECT * FROM clientes';
+        $params = [];
+        if ($usuarioId !== null) {
+            $sql .= ' WHERE usuario_id = :usuario_id';
+            $params['usuario_id'] = $usuarioId;
         }
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $sql .= ' ORDER BY nome ASC';
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
     }
 
-    public function getClienteById(int $id): array|false
+    public function getClienteById(int $id, ?int $usuarioId = null): array|false
     {
-        $stmt = $this->conn->prepare("SELECT * FROM clientes WHERE id = :id");
-        $stmt->execute(['id' => $id]);
-        return $stmt->fetch(PDO::FETCH_ASSOC);
+        $sql = 'SELECT * FROM clientes WHERE id = :id';
+        $params = ['id' => $id];
+        if ($usuarioId !== null) {
+            $sql .= ' AND usuario_id = :usuario_id';
+            $params['usuario_id'] = $usuarioId;
+        }
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetch();
     }
 
     public function saveCliente(array $data): bool
     {
-        $sql = "INSERT INTO clientes (usuario_id, nome, tipo_pessoa, cpf_cnpj, email, telefone, endereco, observacoes) 
-                VALUES (:usuario_id, :nome, :tipo_pessoa, :cpf_cnpj, :email, :telefone, :endereco, :observacoes)";
-        
+        $stmt = $this->conn->prepare('INSERT INTO clientes (usuario_id, nome, tipo_pessoa, cpf_cnpj, email, telefone, endereco, observacoes) VALUES (:usuario_id, :nome, :tipo_pessoa, :cpf_cnpj, :email, :telefone, :endereco, :observacoes)');
+        return $stmt->execute($data);
+    }
+
+    public function updateCliente(array $data, ?int $usuarioId = null): bool
+    {
+        $sql = 'UPDATE clientes SET nome = :nome, tipo_pessoa = :tipo_pessoa, cpf_cnpj = :cpf_cnpj, email = :email, telefone = :telefone, endereco = :endereco, observacoes = :observacoes WHERE id = :id';
+        if ($usuarioId !== null) {
+            $sql .= ' AND usuario_id = :usuario_id';
+            $data['usuario_id'] = $usuarioId;
+        }
         $stmt = $this->conn->prepare($sql);
         return $stmt->execute($data);
     }
 
-    public function updateCliente(array $data): bool
+    public function deleteCliente(int $id, ?int $usuarioId = null): bool
     {
-        $sql = "UPDATE clientes SET nome = :nome, tipo_pessoa = :tipo_pessoa, cpf_cnpj = :cpf_cnpj, 
-                email = :email, telefone = :telefone, endereco = :endereco, observacoes = :observacoes 
-                WHERE id = :id";
-        
+        $sql = 'DELETE FROM clientes WHERE id = :id';
+        $params = ['id' => $id];
+        if ($usuarioId !== null) {
+            $sql .= ' AND usuario_id = :usuario_id';
+            $params['usuario_id'] = $usuarioId;
+        }
         $stmt = $this->conn->prepare($sql);
-        return $stmt->execute($data);
-    }
-
-    public function deleteCliente(int $id): bool
-    {
-        $stmt = $this->conn->prepare("DELETE FROM clientes WHERE id = :id");
-        return $stmt->execute(['id' => $id]);
+        return $stmt->execute($params);
     }
 }

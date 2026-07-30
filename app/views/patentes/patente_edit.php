@@ -14,12 +14,13 @@
 <div class="main-content">
     <div class="topbar">
         <span class="page-title">Editar Patente</span>
-        <a href="<?= URL_BASE ?>/clientes/ver?id=<?= $patente['cliente_id'] ?>" class="btn btn-outline-secondary btn-sm">Voltar</a>
+        <a href="<?= URL_BASE ?>/patentes?cliente_id=<?= $patente['cliente_id'] ?>" class="btn btn-outline-secondary btn-sm">Voltar</a>
     </div>
 
     <div class="card col-lg-8">
         <div class="card-body p-4">
-            <form action="<?= URL_BASE ?>/patentes/atualizar" method="post">
+            <form action="<?= URL_BASE ?>
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">/patentes/atualizar" method="post">
                 <input type="hidden" name="id" value="<?= $patente['id'] ?>">
                 <input type="hidden" name="cliente_id" value="<?= $patente['cliente_id'] ?>">
 

@@ -2,9 +2,8 @@
 namespace app\controllers;
 
 use app\core\Controller;
-use app\models\Patente;
-use app\repositories\PatenteRepository;
 use app\repositories\ClienteRepository;
+use app\repositories\PatenteRepository;
 use app\services\PrazoService;
 
 class PatenteController extends Controller
@@ -19,66 +18,47 @@ class PatenteController extends Controller
     public function index()
     {
         $this->autenticacaoRequired();
-        $usuario = $this->usuarioLogado();
-        $isAdmin = $this->isAdmin();
-        $usuarioId = $isAdmin ? null : $usuario['id'];
-
+        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
         $clienteId = (int)($_GET['cliente_id'] ?? 0);
         $data['patentes'] = $this->repository->getAllByCliente($clienteId, $usuarioId);
         $data['cliente_id'] = $clienteId;
+        $data['csrf_token'] = $this->csrfToken();
         $this->view('patentes/patente_list', $data);
     }
 
     public function cadastrar()
     {
         $this->autenticacaoRequired();
-        $usuario = $this->usuarioLogado();
-        $isAdmin = $this->isAdmin();
-        $usuarioId = $isAdmin ? null : $usuario['id'];
-
-        $clienteRepo = new ClienteRepository();
-        $data['clientes'] = $clienteRepo->getClientes($usuarioId);
+        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
+        $data['clientes'] = (new ClienteRepository())->getClientes($usuarioId);
+        $data['csrf_token'] = $this->csrfToken();
         $this->view('patentes/patente_create', $data);
     }
 
     public function salvar()
     {
         $this->autenticacaoRequired();
-
-        $patenteData = [
-            'cliente_id'            => (int)($_POST['cliente_id'] ?? 0),
-            'numero_processo'       => trim($_POST['numero_processo'] ?? ''),
-            'titular'               => trim($_POST['titular'] ?? ''),
-            'status'                => $_POST['status'] ?? 'Depositada',
-            'data_deposito'         => $_POST['data_deposito'] ?? '',
-            'data_concessao'        => $_POST['data_concessao'] ?? null,
-            'data_vencimento'       => $_POST['data_vencimento'] ?? null,
-            'tipo_patente'          => $_POST['tipo_patente'] ?? null,
-            'inventores'            => $_POST['inventores'] ?? null,
-            'resumo'                => $_POST['resumo'] ?? null,
-            'data_proxima_anuidade' => $_POST['data_proxima_anuidade'] ?? null,
-            'data_manifestacao'     => $_POST['data_manifestacao'] ?? null,
-            'data_prorrogacao'      => $_POST['data_prorrogacao'] ?? null,
-            'observacoes'           => $_POST['observacoes'] ?? null
-        ];
-
+        $this->validarCsrf();
+        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
+        $patenteData = $this->dadosFormulario();
+        if (!(new ClienteRepository())->getClienteById($patenteData['cliente_id'], $usuarioId)) {
+            $this->negarAcesso();
+        }
         try {
-            $this->repository->getConnection()->beginTransaction();
-
-            if (!$this->repository->save($patenteData)) {
-                throw new \Exception("Erro ao salvar a patente.");
-            }
-
-            $prazoService = new PrazoService();
-            $prazoService->syncPrazosFromPatente($patenteData);
-
-            $this->repository->getConnection()->commit();
-
+            $conn = $this->repository->getConnection();
+            $conn->beginTransaction();
+            $patenteData['id'] = $this->repository->save($patenteData);
+            (new PrazoService())->syncPrazosFromPatente($patenteData);
+            $conn->commit();
             $this->redirect(URL_BASE . '/patentes?cliente_id=' . $patenteData['cliente_id']);
-
-        } catch (\Exception $e) {
-            $this->repository->getConnection()->rollBack();
+        } catch (\Throwable $e) {
+            if ($this->repository->getConnection()->inTransaction()) {
+                $this->repository->getConnection()->rollBack();
+            }
+            error_log($e->getMessage());
             $data['erros']['geral'] = 'Erro ao salvar patente. Tente novamente.';
+            $data['clientes'] = (new ClienteRepository())->getClientes($usuarioId);
+            $data['csrf_token'] = $this->csrfToken();
             $this->view('patentes/patente_create', $data);
         }
     }
@@ -86,50 +66,43 @@ class PatenteController extends Controller
     public function editar()
     {
         $this->autenticacaoRequired();
-        $id = (int)($_GET['id'] ?? 0);
-        $data['patente'] = $this->repository->findById($id);
+        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
+        $data['patente'] = $this->repository->findById((int)($_GET['id'] ?? 0), $usuarioId);
+        if (!$data['patente']) {
+            $this->negarAcesso();
+        }
+        $data['csrf_token'] = $this->csrfToken();
         $this->view('patentes/patente_edit', $data);
     }
 
     public function atualizar()
     {
         $this->autenticacaoRequired();
-
-        $patenteData = [
-            'id'                    => (int)($_POST['id'] ?? 0),
-            'cliente_id'            => (int)($_POST['cliente_id'] ?? 0),
-            'numero_processo'       => trim($_POST['numero_processo'] ?? ''),
-            'titular'               => trim($_POST['titular'] ?? ''),
-            'status'                => $_POST['status'] ?? 'Depositada',
-            'data_deposito'         => $_POST['data_deposito'] ?? '',
-            'data_concessao'        => $_POST['data_concessao'] ?? null,
-            'data_vencimento'       => $_POST['data_vencimento'] ?? null,
-            'tipo_patente'          => $_POST['tipo_patente'] ?? null,
-            'inventores'            => $_POST['inventores'] ?? null,
-            'resumo'                => $_POST['resumo'] ?? null,
-            'data_proxima_anuidade' => $_POST['data_proxima_anuidade'] ?? null,
-            'data_manifestacao'     => $_POST['data_manifestacao'] ?? null,
-            'data_prorrogacao'      => $_POST['data_prorrogacao'] ?? null,
-            'observacoes'           => $_POST['observacoes'] ?? null
-        ];
-
+        $this->validarCsrf();
+        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
+        $patenteData = $this->dadosFormulario();
+        $patenteData['id'] = (int)($_POST['id'] ?? 0);
+        if (!$this->repository->findById($patenteData['id'], $usuarioId)) {
+            $this->negarAcesso();
+        }
+        if (!(new ClienteRepository())->getClienteById($patenteData['cliente_id'], $usuarioId)) {
+            $this->negarAcesso();
+        }
         try {
-            $this->repository->getConnection()->beginTransaction();
-
-            if (!$this->repository->update($patenteData)) {
-                throw new \Exception("Erro ao atualizar a patente.");
-            }
-
-            $prazoService = new PrazoService();
-            $prazoService->syncPrazosFromPatente($patenteData);
-
-            $this->repository->getConnection()->commit();
-
+            $conn = $this->repository->getConnection();
+            $conn->beginTransaction();
+            $this->repository->update($patenteData, $usuarioId);
+            (new PrazoService())->syncPrazosFromPatente($patenteData);
+            $conn->commit();
             $this->redirect(URL_BASE . '/patentes?cliente_id=' . $patenteData['cliente_id']);
-
-        } catch (\Exception $e) {
-            $this->repository->getConnection()->rollBack();
+        } catch (\Throwable $e) {
+            if ($this->repository->getConnection()->inTransaction()) {
+                $this->repository->getConnection()->rollBack();
+            }
+            error_log($e->getMessage());
+            $data['patente'] = $patenteData;
             $data['erros']['geral'] = 'Erro ao atualizar patente.';
+            $data['csrf_token'] = $this->csrfToken();
             $this->view('patentes/patente_edit', $data);
         }
     }
@@ -137,11 +110,35 @@ class PatenteController extends Controller
     public function excluir()
     {
         $this->autenticacaoRequired();
-        $id = (int)($_GET['id'] ?? 0);
-        $patente = $this->repository->findById($id);
-        $clienteId = $patente ? $patente->clienteId : 0;
+        $this->validarCsrf();
+        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
+        $id = (int)($_POST['id'] ?? 0);
+        $patente = $this->repository->findById($id, $usuarioId);
+        if (!$patente) {
+            $this->negarAcesso();
+        }
+        $this->repository->delete($id, $usuarioId);
+        $this->redirect(URL_BASE . '/patentes?cliente_id=' . (int)$patente['cliente_id']);
+    }
 
-        $this->repository->delete($id);
-        $this->redirect(URL_BASE . '/patentes?cliente_id=' . $clienteId);
+    private function dadosFormulario(): array
+    {
+        $nullable = fn(string $campo) => trim($_POST[$campo] ?? '') ?: null;
+        return [
+            'cliente_id' => (int)($_POST['cliente_id'] ?? 0),
+            'numero_processo' => trim($_POST['numero_processo'] ?? ''),
+            'titular' => trim($_POST['titular'] ?? ''),
+            'status' => trim($_POST['status'] ?? 'Depositada'),
+            'data_deposito' => trim($_POST['data_deposito'] ?? ''),
+            'data_concessao' => $nullable('data_concessao'),
+            'data_vencimento' => $nullable('data_vencimento'),
+            'tipo_patente' => $nullable('tipo_patente'),
+            'inventores' => $nullable('inventores'),
+            'resumo' => $nullable('resumo'),
+            'data_proxima_anuidade' => $nullable('data_proxima_anuidade'),
+            'data_manifestacao' => $nullable('data_manifestacao'),
+            'data_prorrogacao' => $nullable('data_prorrogacao'),
+            'observacoes' => $nullable('observacoes')
+        ];
     }
 }

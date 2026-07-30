@@ -19,7 +19,8 @@
 
     <div class="card col-lg-8">
         <div class="card-body p-4">
-            <form action="<?= URL_BASE ?>/marcas/salvar" method="post">
+            <form action="<?= URL_BASE ?>
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">/marcas/salvar" method="post">
 
                 <div class="mb-3">
                     <label class="form-label fw-semibold">Cliente</label>

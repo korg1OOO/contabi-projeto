@@ -23,25 +23,21 @@ $router->get('/marcas/cadastrar', 'MarcaController@cadastrar');
 $router->post('/marcas/salvar', 'MarcaController@salvar');
 $router->get('/marcas/editar', 'MarcaController@editar');
 $router->post('/marcas/atualizar', 'MarcaController@atualizar');
-$router->get('/marcas/excluir', 'MarcaController@excluir');
+$router->post('/marcas/excluir', 'MarcaController@excluir');
 
 $router->get('/patentes', 'PatenteController@index');
 $router->get('/patentes/cadastrar', 'PatenteController@cadastrar');
 $router->post('/patentes/salvar', 'PatenteController@salvar');
 $router->get('/patentes/editar', 'PatenteController@editar');
 $router->post('/patentes/atualizar', 'PatenteController@atualizar');
-$router->get('/patentes/excluir', 'PatenteController@excluir');
-
-$router->get('/despachos/cadastrar',  'DespachoController@cadastrar');
-$router->post('/despachos/salvar',    'DespachoController@salvar');
-$router->get('/despachos/excluir',    'DespachoController@excluir');
+$router->post('/patentes/excluir', 'PatenteController@excluir');
 
 $router->get('/clientes',            'ClienteController@index');
 $router->get('/clientes/cadastrar',  'ClienteController@cadastrar');
 $router->post('/clientes/salvar',    'ClienteController@salvar');
 $router->get('/clientes/editar',     'ClienteController@editar');
 $router->post('/clientes/atualizar', 'ClienteController@atualizar');
-$router->get('/clientes/excluir',    'ClienteController@excluir');
+$router->post('/clientes/excluir',   'ClienteController@excluir');
 
 $router->get('/usuarios',            'UsuarioController@index');
 $router->get('/usuarios/cadastrar',  'UsuarioController@cadastrar');

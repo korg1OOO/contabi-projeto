@@ -14,12 +14,13 @@
 <div class="main-content">
     <div class="topbar">
         <span class="page-title">Editar Marca</span>
-        <a href="<?= URL_BASE ?>/clientes/ver?id=<?= $marca['cliente_id'] ?>" class="btn btn-outline-secondary btn-sm">Voltar</a>
+        <a href="<?= URL_BASE ?>/marcas?cliente_id=<?= $marca['cliente_id'] ?>" class="btn btn-outline-secondary btn-sm">Voltar</a>
     </div>
 
     <div class="card col-lg-8">
         <div class="card-body p-4">
-            <form action="<?= URL_BASE ?>/marcas/atualizar" method="post">
+            <form action="<?= URL_BASE ?>
+<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">/marcas/atualizar" method="post">
                 <input type="hidden" name="id" value="<?= $marca['id'] ?>">
                 <input type="hidden" name="cliente_id" value="<?= $marca['cliente_id'] ?>">
 

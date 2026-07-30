@@ -16,36 +16,26 @@ class ClienteController extends Controller
     public function index()
     {
         $this->autenticacaoRequired();
-        $usuario = $this->usuarioLogado();
-        $isAdmin = $this->isAdmin();
-        $usuarioId = $isAdmin ? null : $usuario['id'];
-
+        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
         $data['clientes'] = $this->repository->getClientes($usuarioId);
+        $data['csrf_token'] = $this->csrfToken();
         $this->view('clientes/cliente_list', $data);
     }
 
     public function cadastrar()
     {
         $this->autenticacaoRequired();
-        $this->view('clientes/cliente_create');
+        $data['csrf_token'] = $this->csrfToken();
+        $this->view('clientes/cliente_create', $data);
     }
 
     public function salvar()
     {
         $this->autenticacaoRequired();
+        $this->validarCsrf();
         $usuario = $this->usuarioLogado();
-
-        $data = [
-            'usuario_id'  => $usuario['id'],
-            'nome'        => trim($_POST['nome'] ?? ''),
-            'tipo_pessoa' => $_POST['tipo_pessoa'] ?? 'PJ',
-            'cpf_cnpj'    => trim($_POST['cpf_cnpj'] ?? ''),
-            'email'       => trim($_POST['email'] ?? ''),
-            'telefone'    => trim($_POST['telefone'] ?? ''),
-            'endereco'    => trim($_POST['endereco'] ?? ''),
-            'observacoes' => trim($_POST['observacoes'] ?? '')
-        ];
-
+        $data = $this->dadosFormulario();
+        $data['usuario_id'] = (int)$usuario['id'];
         $this->repository->saveCliente($data);
         $this->redirect(URL_BASE . '/clientes');
     }
@@ -53,35 +43,52 @@ class ClienteController extends Controller
     public function editar()
     {
         $this->autenticacaoRequired();
-        $id = (int)($_GET['id'] ?? 0);
-        $data['cliente'] = $this->repository->getClienteById($id);
+        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
+        $data['cliente'] = $this->repository->getClienteById((int)($_GET['id'] ?? 0), $usuarioId);
+        if (!$data['cliente']) {
+            $this->negarAcesso();
+        }
+        $data['csrf_token'] = $this->csrfToken();
         $this->view('clientes/cliente_edit', $data);
     }
 
     public function atualizar()
     {
         $this->autenticacaoRequired();
-
-        $data = [
-            'id'          => (int)($_POST['id'] ?? 0),
-            'nome'        => trim($_POST['nome'] ?? ''),
-            'tipo_pessoa' => $_POST['tipo_pessoa'] ?? 'PJ',
-            'cpf_cnpj'    => trim($_POST['cpf_cnpj'] ?? ''),
-            'email'       => trim($_POST['email'] ?? ''),
-            'telefone'    => trim($_POST['telefone'] ?? ''),
-            'endereco'    => trim($_POST['endereco'] ?? ''),
-            'observacoes' => trim($_POST['observacoes'] ?? '')
-        ];
-
-        $this->repository->updateCliente($data);
+        $this->validarCsrf();
+        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
+        $data = $this->dadosFormulario();
+        $data['id'] = (int)($_POST['id'] ?? 0);
+        if (!$this->repository->getClienteById($data['id'], $usuarioId)) {
+            $this->negarAcesso();
+        }
+        $this->repository->updateCliente($data, $usuarioId);
         $this->redirect(URL_BASE . '/clientes');
     }
 
     public function excluir()
     {
         $this->autenticacaoRequired();
-        $id = (int)($_GET['id'] ?? 0);
-        $this->repository->deleteCliente($id);
+        $this->validarCsrf();
+        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
+        $id = (int)($_POST['id'] ?? 0);
+        if (!$this->repository->getClienteById($id, $usuarioId)) {
+            $this->negarAcesso();
+        }
+        $this->repository->deleteCliente($id, $usuarioId);
         $this->redirect(URL_BASE . '/clientes');
+    }
+
+    private function dadosFormulario(): array
+    {
+        return [
+            'nome' => trim($_POST['nome'] ?? ''),
+            'tipo_pessoa' => $_POST['tipo_pessoa'] ?? 'PJ',
+            'cpf_cnpj' => trim($_POST['cpf_cnpj'] ?? ''),
+            'email' => trim($_POST['email'] ?? ''),
+            'telefone' => trim($_POST['telefone'] ?? ''),
+            'endereco' => trim($_POST['endereco'] ?? ''),
+            'observacoes' => trim($_POST['observacoes'] ?? '')
+        ];
     }
 }
