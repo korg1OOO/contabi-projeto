@@ -31,6 +31,12 @@ class UsuarioRepository
         return $data ? Usuario::fromArray($data) : null;
     }
 
+    public function getAtivos(): array
+    {
+        $stmt = $this->conn->query("SELECT id, nome, email FROM usuarios WHERE ativo = 1 ORDER BY id");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function getAll(): array
     {
         $stmt = $this->conn->query("SELECT * FROM usuarios ORDER BY nome");

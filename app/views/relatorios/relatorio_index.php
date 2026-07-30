@@ -98,6 +98,47 @@ $relatorios = [
             </div>
         <?php endforeach; ?>
     </div>
+
+    <div class="card mt-4">
+        <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <h5 class="mb-1">Relatórios semanais automáticos</h5>
+                    <div class="text-muted small">Gerados para a carteira do usuário</div>
+                </div>
+                <i class="bi bi-clock-history fs-3 text-primary"></i>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <?php if (isset($_SESSION['usuario']) && $_SESSION['usuario']['perfil'] === 'administrador'): ?><th>Usuário</th><?php endif; ?>
+                            <th>Relatório</th>
+                            <th>Período</th>
+                            <th>Gerado em</th>
+                            <th class="text-end">Arquivo</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php if (empty($relatoriosAutomaticos)): ?>
+                        <tr><td colspan="5" class="text-center text-muted py-4">Nenhum relatório semanal gerado.</td></tr>
+                    <?php else: ?>
+                        <?php foreach ($relatoriosAutomaticos as $relatorio): ?>
+                            <tr>
+                                <?php if (isset($_SESSION['usuario']) && $_SESSION['usuario']['perfil'] === 'administrador'): ?><td><?= htmlspecialchars($relatorio['usuario_nome']) ?></td><?php endif; ?>
+                                <td><?= htmlspecialchars($relatorio['titulo']) ?></td>
+                                <td><?= date('d/m/Y', strtotime($relatorio['periodo_inicial'])) ?> a <?= date('d/m/Y', strtotime($relatorio['periodo_final'])) ?></td>
+                                <td><?= date('d/m/Y H:i', strtotime($relatorio['criado'])) ?></td>
+                                <td class="text-end"><a href="<?= URL_BASE ?>/assets/relatorios/<?= rawurlencode($relatorio['arquivo']) ?>" class="btn btn-sm btn-outline-primary" download><i class="bi bi-download"></i> PDF</a></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
 </div>
 </body>
 </html>

@@ -13,6 +13,20 @@ class PatenteRepository
         $this->conn = ConnectionFactory::getConnection();
     }
 
+    public function getAll(?int $usuarioId = null): array
+    {
+        $sql = 'SELECT p.* FROM patentes p INNER JOIN clientes c ON p.cliente_id = c.id WHERE 1=1';
+        $params = [];
+        if ($usuarioId !== null) {
+            $sql .= ' AND c.usuario_id = :usuario_id';
+            $params['usuario_id'] = $usuarioId;
+        }
+        $sql .= ' ORDER BY p.data_deposito DESC';
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function getAllByCliente(int $clienteId, ?int $usuarioId = null): array
     {
         $sql = 'SELECT p.* FROM patentes p INNER JOIN clientes c ON p.cliente_id = c.id WHERE p.cliente_id = :cliente_id';

@@ -54,6 +54,13 @@ $router->post('/prazos/atualizar', 'PrazoController@atualizar');
 $router->post('/prazos/concluir', 'PrazoController@concluir');
 $router->post('/prazos/excluir', 'PrazoController@excluir');
 
+
+$router->get('/documentos', 'DocumentoController@index');
+$router->get('/documentos/cadastrar', 'DocumentoController@cadastrar');
+$router->post('/documentos/salvar', 'DocumentoController@salvar');
+$router->get('/documentos/baixar', 'DocumentoController@baixar');
+$router->post('/documentos/excluir', 'DocumentoController@excluir');
+
 $router->get('/notificacoes', 'NotificacaoController@index');
 $router->post('/notificacoes/marcar-lida', 'NotificacaoController@marcarLida');
 $router->post('/notificacoes/marcar-todas', 'NotificacaoController@marcarTodas');

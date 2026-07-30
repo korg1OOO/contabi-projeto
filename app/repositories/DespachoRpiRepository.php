@@ -13,6 +13,28 @@ class DespachoRpiRepository
         $this->conn = ConnectionFactory::getConnection();
     }
 
+    public function buscarCarteirasPorProcesso(string $numeroProcesso): array
+    {
+        $numeroProcesso = preg_replace('/\D/', '', $numeroProcesso);
+        $sql = "SELECT c.usuario_id, m.id marca_id, NULL patente_id FROM marcas m INNER JOIN clientes c ON m.cliente_id = c.id WHERE REPLACE(REPLACE(REPLACE(m.numero_processo, '.', ''), '-', ''), '/', '') = :numero
+                UNION ALL
+                SELECT c.usuario_id, NULL marca_id, p.id patente_id FROM patentes p INNER JOIN clientes c ON p.cliente_id = c.id WHERE REPLACE(REPLACE(REPLACE(p.numero_processo, '.', ''), '-', ''), '/', '') = :numero";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute(['numero' => $numeroProcesso]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function existe(array $dados): bool
+    {
+        $stmt = $this->conn->prepare('SELECT COUNT(*) FROM despachos_rpi WHERE numero_revista = :numero_revista AND numero_processo = :numero_processo AND COALESCE(codigo_despacho, "") = :codigo_despacho');
+        $stmt->execute([
+            'numero_revista' => $dados['numero_revista'],
+            'numero_processo' => $dados['numero_processo'],
+            'codigo_despacho' => $dados['codigo_despacho'] ?? ''
+        ]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
     public function save(array $data): bool
     {
         $sql = "INSERT INTO despachos_rpi 
