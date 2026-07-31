@@ -12,7 +12,7 @@ class RelatorioSemanalService
     {
         $inicio = date('Y-m-d', strtotime('monday last week'));
         $fim = date('Y-m-d', strtotime('sunday last week'));
-        $diretorio = __DIR__ . '/../../public/assets/relatorios';
+        $diretorio = __DIR__ . '/../../assets/relatorios';
         if (!is_dir($diretorio)) {
             mkdir($diretorio, 0777, true);
         }
