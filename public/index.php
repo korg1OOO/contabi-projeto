@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/app/core/Autoload.php';
-require_once __DIR__ . '/app/config/Config.php';
+require_once __DIR__ . '/../app/core/Autoload.php';
+require_once __DIR__ . '/../app/config/Config.php';
 
 use app\core\Router;
 
@@ -45,6 +45,9 @@ $router->post('/usuarios/salvar',    'UsuarioController@salvar');
 $router->get('/usuarios/editar',     'UsuarioController@editar');
 $router->post('/usuarios/atualizar', 'UsuarioController@atualizar');
 $router->get('/usuarios/excluir',    'UsuarioController@excluir');
+
+$router->get('/minha-conta/excluir-dados', 'UsuarioController@excluirDados');
+$router->post('/minha-conta/excluir-dados', 'UsuarioController@confirmarExclusaoDados');
 
 $router->get('/prazos', 'PrazoController@index');
 $router->get('/prazos/cadastrar', 'PrazoController@cadastrar');

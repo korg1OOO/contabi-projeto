@@ -62,10 +62,16 @@ class DespachoRpiRepository
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-public function marcarComoProcessado(int $id): bool
+public function marcarComoProcessadoDoUsuario(int $id, int $usuarioId): bool
 {
-    $stmt = $this->conn->prepare("UPDATE despachos_rpi SET processado = 1 WHERE id = :id");
-    return $stmt->execute(['id' => $id]);
+    $sql = "UPDATE despachos_rpi d
+            LEFT JOIN marcas m ON d.marca_id = m.id
+            LEFT JOIN patentes p ON d.patente_id = p.id
+            LEFT JOIN clientes c ON (m.cliente_id = c.id OR p.cliente_id = c.id)
+            SET d.processado = 1
+            WHERE d.id = :id AND c.usuario_id = :usuario_id";
+    $stmt = $this->conn->prepare($sql);
+    return $stmt->execute(['id' => $id, 'usuario_id' => $usuarioId]);
 }
 
 public function getDespachoById(int $id): array|false

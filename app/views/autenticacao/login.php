@@ -52,7 +52,7 @@
     <div class="card login-card shadow-lg">
         <div class="card-body p-4">
             <div class="text-center mb-4">
-                <i class="bi bi-c-circle-fill text-primary" style="font-size: 3rem;"></i>
+                <img src="<?= URL_BASE ?>/assets/images/logo-contabi.png" alt="Logo Contabi" style="width: 72px; height: 72px; object-fit: contain;">
                 <h3 class="mt-2 fw-bold text-dark">Contabi</h3>
                 <p class="text-muted small mb-0">Gestão de Propriedade Industrial</p>
             </div>

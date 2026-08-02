@@ -2,8 +2,7 @@
 namespace app\controllers;
 
 use app\core\Controller;
-use app\repositories\MarcaRepository;
-use app\repositories\PatenteRepository;
+use app\repositories\MarcaInpiRepository;
 
 class BuscaColisaoController extends Controller
 {
@@ -11,25 +10,25 @@ class BuscaColisaoController extends Controller
     {
         $this->autenticacaoRequired();
         $termo = trim($_GET['termo'] ?? '');
-        $tipoBusca = $_GET['tipo_busca'] ?? 'marcas';
         $classeNice = (int)($_GET['classe_nice'] ?? 0);
-        $tipoPatente = $_GET['tipo_patente'] ?? null;
-        $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
         $resultados = [];
+        $erro = null;
+        $repository = new MarcaInpiRepository();
+
         if ($termo !== '') {
-            if ($tipoBusca === 'marcas' && $classeNice > 0) {
-                $resultados = (new MarcaRepository())->buscarMarcasSimilares($termo, $classeNice, $usuarioId);
-            } elseif ($tipoBusca === 'patentes') {
-                $resultados = (new PatenteRepository())->buscarPatentesSimilares($termo, $tipoPatente, $usuarioId);
+            if ($classeNice < 1 || $classeNice > 45) {
+                $erro = 'Selecione uma classe Nice para realizar a busca.';
+            } else {
+                $resultados = $repository->buscarColisoes($termo, $classeNice, 70);
             }
         }
+
         $this->view('busca/busca_colisao', [
             'termo' => $termo,
-            'tipo_busca' => $tipoBusca,
             'classe_nice' => $classeNice,
-            'tipo_patente' => $tipoPatente,
             'resultados' => $resultados,
-            'tipoBuscaUsado' => $tipoBusca
+            'erro' => $erro,
+            'resumoBase' => $repository->resumoBase()
         ]);
     }
 }

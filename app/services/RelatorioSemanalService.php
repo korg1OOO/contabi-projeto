@@ -12,7 +12,7 @@ class RelatorioSemanalService
     {
         $inicio = date('Y-m-d', strtotime('monday last week'));
         $fim = date('Y-m-d', strtotime('sunday last week'));
-        $diretorio = __DIR__ . '/../../assets/relatorios';
+        $diretorio = __DIR__ . '/../../public/assets/relatorios';
         if (!is_dir($diretorio)) {
             mkdir($diretorio, 0777, true);
         }
@@ -25,6 +25,9 @@ class RelatorioSemanalService
 
         foreach ($usuarios as $usuario) {
             $usuarioId = (int)$usuario['id'];
+            if ($automaticoRepo->existePeriodo($usuarioId, $inicio, $fim)) {
+                continue;
+            }
             $dados = $relatorioRepo->gerar('situacao_processos', $usuarioId, [
                 'cliente_id' => 0,
                 'data_inicial' => $inicio,

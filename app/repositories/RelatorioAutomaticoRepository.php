@@ -19,6 +19,17 @@ class RelatorioAutomaticoRepository
         return $stmt->execute($dados);
     }
 
+    public function existePeriodo(int $usuarioId, string $inicio, string $fim): bool
+    {
+        $stmt = $this->conn->prepare('SELECT COUNT(*) FROM relatorios_automaticos WHERE usuario_id = :usuario_id AND periodo_inicial = :periodo_inicial AND periodo_final = :periodo_final');
+        $stmt->execute([
+            'usuario_id' => $usuarioId,
+            'periodo_inicial' => $inicio,
+            'periodo_final' => $fim
+        ]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
     public function listar(?int $usuarioId): array
     {
         $sql = 'SELECT r.*, u.nome usuario_nome FROM relatorios_automaticos r INNER JOIN usuarios u ON r.usuario_id = u.id';

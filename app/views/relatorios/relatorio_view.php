@@ -24,6 +24,7 @@
 
         <div class="d-flex gap-2">
             <a href="<?= URL_BASE ?>/relatorios" class="btn btn-light">Voltar</a>
+            <?php if (empty($erro)): ?>
             <a
                 href="<?= URL_BASE ?>/relatorios/pdf?<?= http_build_query(array_merge(['tipo' => $tipo], $filtros)) ?>"
                 class="btn btn-primary"
@@ -31,8 +32,15 @@
                 <i class="bi bi-file-earmark-pdf me-1"></i>
                 Baixar PDF
             </a>
+            <?php endif; ?>
         </div>
     </div>
+
+    <?php if (!empty($erro)): ?>
+        <div class="alert alert-danger" role="alert">
+            <?= htmlspecialchars($erro) ?>
+        </div>
+    <?php endif; ?>
 
     <div class="card">
         <div class="table-responsive">

@@ -13,20 +13,20 @@ class ConnectionFactory
     {
         if (self::$connection == null) {
             try {
-                $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME;
+                $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4";
                 self::$connection = self::createConnection($dsn);
             } catch (Exception $e) {
                 print("Não foi possível acessar o banco: " . DB_NAME);
                 print("<br>O erro foi: " . $e->getMessage());
                 print("<br>Tentando inicializar o banco de dados...");
 
-                $dsn = "mysql:host=" . DB_HOST;
+                $dsn = "mysql:host=" . DB_HOST . ";charset=utf8mb4";
                 self::$connection = self::createConnection($dsn);
 
                 $databaseInit = new DatabaseInitializer();
                 $databaseInit->init(self::$connection);
 
-                $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME;
+                $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4";
                 self::$connection = self::createConnection($dsn);
             }
         }

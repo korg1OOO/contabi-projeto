@@ -132,8 +132,16 @@ body {
 .metric-card {
     padding: 1.25rem;
     display: flex;
+    flex-direction: column;
     align-items: center;
+    justify-content: center;
     gap: 1rem;
+    text-align: center;
+}
+
+.metric-card > div:last-child {
+    width: 100%;
+    text-align: center;
 }
 
 .metric-icon {
@@ -146,11 +154,13 @@ body {
 }
 
 .metric-value {
+    width: 100%;
     font-size: 1.7rem;
     line-height: 1;
     font-weight: 700;
     color: #1a1f36;
     margin-bottom: .35rem;
+    text-align: center;
 }
 
 .summary-card {

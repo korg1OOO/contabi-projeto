@@ -190,6 +190,27 @@ CREATE TABLE IF NOT EXISTS logs_alteracoes (
     INDEX idx_usuario_id (usuario_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+
+CREATE TABLE IF NOT EXISTS marcas_inpi (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    numero_processo VARCHAR(30) NOT NULL,
+    nome_marca VARCHAR(255) NOT NULL,
+    nome_normalizado VARCHAR(255) NOT NULL,
+    chave_fonetica VARCHAR(255) NOT NULL,
+    titular VARCHAR(500) NULL,
+    classe_nice INT NOT NULL,
+    status VARCHAR(100) NULL,
+    apresentacao VARCHAR(100) NULL,
+    data_deposito DATE NULL,
+    numero_revista VARCHAR(20) NULL,
+    atualizado TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    UNIQUE KEY uk_marcas_inpi_processo_classe (numero_processo, classe_nice),
+    INDEX idx_marcas_inpi_classe (classe_nice),
+    INDEX idx_marcas_inpi_nome (nome_normalizado),
+    INDEX idx_marcas_inpi_fonetica (chave_fonetica),
+    INDEX idx_marcas_inpi_revista (numero_revista)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS classes_nice (
     classe INT PRIMARY KEY,
     descricao VARCHAR(255) NOT NULL
@@ -261,7 +282,8 @@ CREATE TABLE IF NOT EXISTS relatorios_automaticos (
     criado TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_relatorios_automaticos_usuario FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE ON UPDATE CASCADE,
     INDEX idx_relatorios_automaticos_usuario (usuario_id),
-    INDEX idx_relatorios_automaticos_criado (criado)
+    INDEX idx_relatorios_automaticos_criado (criado),
+    UNIQUE KEY uk_relatorio_automatico_periodo (usuario_id, periodo_inicial, periodo_final)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 ALTER TABLE despachos_rpi ADD UNIQUE KEY uk_despacho_rpi (numero_revista, numero_processo, codigo_despacho);

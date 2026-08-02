@@ -2,6 +2,7 @@
 namespace app\repositories;
 
 use app\database\ConnectionFactory;
+use app\helpers\SimilaridadeHelper;
 use PDO;
 
 class MarcaRepository
@@ -97,7 +98,7 @@ class MarcaRepository
         $stmt->execute($params);
         $resultados = [];
         foreach ($stmt->fetchAll() as $marca) {
-            $similaridade = calcularSimilaridade($termo, $marca['titular']);
+            $similaridade = SimilaridadeHelper::textual($termo, $marca['titular']);
             if ($similaridade >= $limite) {
                 $marca['similaridade'] = $similaridade;
                 $resultados[] = $marca;

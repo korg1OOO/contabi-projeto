@@ -2,10 +2,9 @@
 namespace app\controllers;
 
 use app\core\Controller;
-use app\repositories\MarcaRepository;
-use app\repositories\PatenteRepository;
 use app\repositories\DespachoRpiRepository;
-use app\repositories\NotificacaoRepository;
+use app\services\RpiImportacaoService;
+use Throwable;
 
 class RpiController extends Controller
 {
@@ -25,120 +24,61 @@ class RpiController extends Controller
     public function importar()
     {
         $this->autenticacaoRequired();
+        $this->validarCsrf();
         $usuario = $this->usuarioLogado();
 
-        if (!isset($_FILES['xml_rpi']) || $_FILES['xml_rpi']['error'] !== UPLOAD_ERR_OK) {
-            $data['erro'] = 'Erro ao enviar o arquivo XML. Verifique se o arquivo foi selecionado corretamente.';
-            $this->view('rpi/upload_rpi', $data);
+        if (!isset($_FILES['arquivo_rpi']) || $_FILES['arquivo_rpi']['error'] !== UPLOAD_ERR_OK) {
+            $this->view('rpi/upload_rpi', ['erro' => 'Selecione um arquivo ZIP, XML ou TXT válido.']);
             return;
         }
 
-        $xmlPath = $_FILES['xml_rpi']['tmp_name'];
-        $numeroRevista = trim($_POST['numero_revista'] ?? '');
-        $dataPublicacao = $_POST['data_publicacao'] ?? date('Y-m-d');
-
-        if (empty($numeroRevista)) {
-            $data['erro'] = 'O número da revista é obrigatório.';
-            $this->view('rpi/upload_rpi', $data);
-            return;
-        }
+        $tipo = $_POST['tipo_revista'] ?? '';
+        $numeroRevista = trim($_POST['numero_revista'] ?? '') ?: null;
+        $dataPublicacao = trim($_POST['data_publicacao'] ?? '') ?: null;
 
         try {
             $this->despachoRepo->getConnection()->beginTransaction();
-
-            $despachosImportados = $this->processarXmlRpi($xmlPath, $numeroRevista, $dataPublicacao, $usuario['id']);
-
-            foreach ($despachosImportados as $despacho) {
-                $this->criarNotificacaoDespacho($despacho, $usuario['id']);
-            }
-
+            $resultado = (new RpiImportacaoService())->importar(
+                $_FILES['arquivo_rpi']['tmp_name'],
+                $_FILES['arquivo_rpi']['name'],
+                $tipo,
+                (int)$usuario['id'],
+                $numeroRevista,
+                $dataPublicacao
+            );
             $this->despachoRepo->getConnection()->commit();
-
-            $data['sucesso'] = count($despachosImportados) . ' despacho(s) importado(s) com sucesso!';
-            $this->view('rpi/upload_rpi', $data);
-
-        } catch (\Exception $e) {
-            $this->despachoRepo->getConnection()->rollBack();
-            $data['erro'] = 'Erro ao importar a RPI. Nenhuma alteração foi realizada.';
-            $this->view('rpi/upload_rpi', $data);
-        }
-    }
-
-    private function processarXmlRpi(string $xmlPath, string $numeroRevista, string $dataPublicacao, int $usuarioId): array
-    {
-        $xml = simplexml_load_file($xmlPath);
-        if (!$xml) {
-            throw new \Exception("Arquivo XML inválido.");
-        }
-
-        $despachosImportados = [];
-        $marcaRepo = new MarcaRepository();
-        $patenteRepo = new PatenteRepository();
-
-        foreach ($xml->despacho as $despachoXml) {
-            $numeroProcesso = (string) $despachoXml->numeroProcesso;
-            $codigo = (string) $despachoXml->codigoDespacho;
-            $descricao = (string) $despachoXml->descricao;
-
-            $marca = $marcaRepo->findByNumeroProcessoAndUsuario($numeroProcesso, $usuarioId);
-            $patente = $patenteRepo->findByNumeroProcessoAndUsuario($numeroProcesso, $usuarioId);
-
-            if ($marca || $patente) {
-                $dados = [
-                    'numero_revista'   => $numeroRevista,
-                    'data_publicacao'  => $dataPublicacao,
-                    'numero_processo'  => $numeroProcesso,
-                    'codigo_despacho'  => $codigo,
-                    'descricao'        => $descricao,
-                    'marca_id'         => $marca['id'] ?? null,
-                    'patente_id'       => $patente['id'] ?? null,
-                    'processado'       => false
-                ];
-
-                $this->despachoRepo->save($dados);
-                $despachosImportados[] = $dados;
+            $mensagem = $resultado['despachos'] . ' despacho(s) associado(s) à sua carteira.';
+            if ($tipo === 'marcas') {
+                $mensagem .= ' ' . $resultado['marcas_indexadas'] . ' registro(s) oficial(is) indexado(s) para busca de colidências.';
             }
+            if ($resultado['duplicados'] > 0) {
+                $mensagem .= ' ' . $resultado['duplicados'] . ' despacho(s) já existente(s) foram ignorado(s).';
+            }
+            $this->view('rpi/upload_rpi', ['sucesso' => $mensagem, 'resultado' => $resultado]);
+        } catch (Throwable $e) {
+            if ($this->despachoRepo->getConnection()->inTransaction()) {
+                $this->despachoRepo->getConnection()->rollBack();
+            }
+            $this->view('rpi/upload_rpi', ['erro' => $e->getMessage()]);
         }
-
-        return $despachosImportados;
     }
 
     public function listar()
     {
         $this->autenticacaoRequired();
         $usuario = $this->usuarioLogado();
-
-        $despachos = $this->despachoRepo->getDespachosByUsuario($usuario['id']);
-
-        $data['despachos'] = $despachos;
-        $this->view('rpi/despacho_list', $data);
+        $this->view('rpi/despacho_list', ['despachos' => $this->despachoRepo->getDespachosByUsuario((int)$usuario['id'])]);
     }
 
     public function marcarProcessado()
     {
         $this->autenticacaoRequired();
+        $this->validarCsrf();
         $id = (int)($_POST['id'] ?? 0);
-
+        $usuarioId = (int)$this->usuarioLogado()['id'];
         if ($id > 0) {
-            $this->despachoRepo->marcarComoProcessado($id);
+            $this->despachoRepo->marcarComoProcessadoDoUsuario($id, $usuarioId);
         }
-
         $this->redirect(URL_BASE . '/rpi/listar');
-    }
-
-    private function criarNotificacaoDespacho(array $despacho, int $usuarioId): void
-    {
-        $notificacaoRepo = new NotificacaoRepository();
-
-        $titulo = "Novo despacho na RPI";
-        $mensagem = "Processo {$despacho['numero_processo']} recebeu o despacho: {$despacho['codigo_despacho']}";
-
-        $notificacaoRepo->criarNotificacao([
-            'usuario_id' => $usuarioId,
-            'tipo'       => 'novo_despacho',
-            'titulo'     => $titulo,
-            'mensagem'   => $mensagem,
-            'link'       => URL_BASE . '/rpi/listar'
-        ]);
     }
 }

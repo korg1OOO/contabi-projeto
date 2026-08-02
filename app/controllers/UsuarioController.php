@@ -4,6 +4,8 @@ namespace app\controllers;
 use app\core\Controller;
 use app\models\Usuario;
 use app\repositories\UsuarioRepository;
+use app\services\ExclusaoDadosService;
+use RuntimeException;
 
 class UsuarioController extends Controller
 {
@@ -141,6 +143,32 @@ class UsuarioController extends Controller
         $id = (int)($_GET['id'] ?? 0);
         $this->repository->delete($id);
         $this->redirect(URL_BASE . '/usuarios');
+    }
+
+    public function excluirDados()
+    {
+        $this->autenticacaoRequired();
+        $this->view('usuarios/excluir_dados');
+    }
+
+    public function confirmarExclusaoDados()
+    {
+        $this->autenticacaoRequired();
+        $this->validarCsrf();
+        $senha = $_POST['senha'] ?? '';
+        $confirmacao = trim($_POST['confirmacao'] ?? '');
+        if ($confirmacao !== 'EXCLUIR') {
+            $this->view('usuarios/excluir_dados', ['erro' => 'Digite EXCLUIR para confirmar a operação.']);
+            return;
+        }
+        try {
+            (new ExclusaoDadosService())->excluir((int)$this->usuarioLogado()['id'], $senha);
+            session_unset();
+            session_destroy();
+            $this->redirect(URL_BASE . '/login?conta_excluida=1');
+        } catch (RuntimeException $e) {
+            $this->view('usuarios/excluir_dados', ['erro' => $e->getMessage()]);
+        }
     }
 
     public function register()

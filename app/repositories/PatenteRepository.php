@@ -2,6 +2,7 @@
 namespace app\repositories;
 
 use app\database\ConnectionFactory;
+use app\helpers\SimilaridadeHelper;
 use PDO;
 
 class PatenteRepository
@@ -101,7 +102,7 @@ class PatenteRepository
         $stmt->execute($params);
         $resultados = [];
         foreach ($stmt->fetchAll() as $patente) {
-            $similaridade = calcularSimilaridade($termo, trim(($patente['titular'] ?? '') . ' ' . ($patente['resumo'] ?? '')));
+            $similaridade = SimilaridadeHelper::textual($termo, trim(($patente['titular'] ?? '') . ' ' . ($patente['resumo'] ?? '')));
             if ($similaridade >= $limite) {
                 $patente['similaridade'] = $similaridade;
                 $resultados[] = $patente;
