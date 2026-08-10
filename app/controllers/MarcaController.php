@@ -20,7 +20,9 @@ class MarcaController extends Controller
         $this->autenticacaoRequired();
         $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
         $clienteId = (int)($_GET['cliente_id'] ?? 0);
-        $data['marcas'] = $this->repository->getAllByCliente($clienteId, $usuarioId);
+        $data['marcas'] = $clienteId > 0
+            ? $this->repository->getAllByCliente($clienteId, $usuarioId)
+            : $this->repository->getAll($usuarioId);
         $data['cliente_id'] = $clienteId;
         $data['csrf_token'] = $this->csrfToken();
         $this->view('marcas/marca_list', $data);
@@ -50,7 +52,7 @@ class MarcaController extends Controller
             $marcaData['id'] = $this->repository->save($marcaData);
             (new PrazoService())->syncPrazosFromMarca($marcaData);
             $conn->commit();
-            $this->redirect(URL_BASE . '/marcas?cliente_id=' . $marcaData['cliente_id']);
+            $this->redirect(URL_BASE . '/marcas');
         } catch (\Throwable $e) {
             if ($this->repository->getConnection()->inTransaction()) {
                 $this->repository->getConnection()->rollBack();
@@ -94,7 +96,7 @@ class MarcaController extends Controller
             $this->repository->update($marcaData, $usuarioId);
             (new PrazoService())->syncPrazosFromMarca($marcaData);
             $conn->commit();
-            $this->redirect(URL_BASE . '/marcas?cliente_id=' . $marcaData['cliente_id']);
+            $this->redirect(URL_BASE . '/marcas');
         } catch (\Throwable $e) {
             if ($this->repository->getConnection()->inTransaction()) {
                 $this->repository->getConnection()->rollBack();

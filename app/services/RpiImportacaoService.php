@@ -1,5 +1,3 @@
-// simplexml é rapido pq carrega tudo na memória, então quando o XML for grande usa o XMLReader que vai lendo aos pouquinhos pra não travar
-
 <?php
 namespace app\services;
 

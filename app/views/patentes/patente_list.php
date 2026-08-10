@@ -17,8 +17,8 @@
 
 <div class="main-content">
     <div class="topbar">
-        <span class="page-title">Patentes do Cliente</span>
-        <a href="<?= URL_BASE ?>/patentes/cadastrar?cliente_id=<?= $cliente_id ?>" class="btn btn-primary btn-sm">
+        <span class="page-title"><?= $cliente_id > 0 ? 'Patentes do Cliente' : 'Patentes' ?></span>
+        <a href="<?= URL_BASE ?>/patentes/cadastrar<?= $cliente_id > 0 ? '?cliente_id=' . $cliente_id : '' ?>" class="btn btn-primary btn-sm">
             <i class="bi bi-plus-circle"></i> Nova Patente
         </a>
     </div>

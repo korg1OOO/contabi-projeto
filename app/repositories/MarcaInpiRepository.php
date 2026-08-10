@@ -16,6 +16,14 @@ class MarcaInpiRepository
         $this->conn = ConnectionFactory::getConnection();
     }
 
+
+    public function tabelaExiste(): bool
+    {
+        $stmt = $this->conn->prepare("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'marcas_inpi'");
+        $stmt->execute();
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
     public function salvar(array $dados): bool
     {
         $sql = 'INSERT INTO marcas_inpi (numero_processo, nome_marca, nome_normalizado, chave_fonetica, titular, classe_nice, status, apresentacao, data_deposito, numero_revista)
@@ -29,6 +37,9 @@ class MarcaInpiRepository
 
     public function buscarColisoes(string $termo, int $classeNice, float $limite = 70): array
     {
+        if (!$this->tabelaExiste()) {
+            return [];
+        }
         $stmt = $this->conn->prepare('SELECT numero_processo, nome_marca, titular, classe_nice, status, apresentacao, data_deposito, numero_revista FROM marcas_inpi WHERE classe_nice = :classe_nice ORDER BY atualizado DESC LIMIT 8000');
         $stmt->execute(['classe_nice' => $classeNice]);
         $resultados = [];
@@ -45,7 +56,12 @@ class MarcaInpiRepository
 
     public function resumoBase(): array
     {
+        if (!$this->tabelaExiste()) {
+            return ['total' => 0, 'ultima_revista' => null, 'atualizado' => null, 'tabela_existe' => false];
+        }
         $stmt = $this->conn->query('SELECT COUNT(*) total, MAX(numero_revista) ultima_revista, MAX(atualizado) atualizado FROM marcas_inpi');
-        return $stmt->fetch(PDO::FETCH_ASSOC) ?: ['total' => 0, 'ultima_revista' => null, 'atualizado' => null];
+        $resumo = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['total' => 0, 'ultima_revista' => null, 'atualizado' => null];
+        $resumo['tabela_existe'] = true;
+        return $resumo;
     }
 }

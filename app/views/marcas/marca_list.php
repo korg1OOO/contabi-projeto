@@ -17,8 +17,8 @@
 
 <div class="main-content">
     <div class="topbar">
-        <span class="page-title">Marcas do Cliente</span>
-        <a href="<?= URL_BASE ?>/marcas/cadastrar?cliente_id=<?= $cliente_id ?>" class="btn btn-primary btn-sm">
+        <span class="page-title"><?= $cliente_id > 0 ? 'Marcas do Cliente' : 'Marcas' ?></span>
+        <a href="<?= URL_BASE ?>/marcas/cadastrar<?= $cliente_id > 0 ? '?cliente_id=' . $cliente_id : '' ?>" class="btn btn-primary btn-sm">
             <i class="bi bi-plus-circle"></i> Nova Marca
         </a>
     </div>

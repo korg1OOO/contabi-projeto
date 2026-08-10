@@ -20,7 +20,9 @@ class PatenteController extends Controller
         $this->autenticacaoRequired();
         $usuarioId = $this->isAdmin() ? null : (int)$this->usuarioLogado()['id'];
         $clienteId = (int)($_GET['cliente_id'] ?? 0);
-        $data['patentes'] = $this->repository->getAllByCliente($clienteId, $usuarioId);
+        $data['patentes'] = $clienteId > 0
+            ? $this->repository->getAllByCliente($clienteId, $usuarioId)
+            : $this->repository->getAll($usuarioId);
         $data['cliente_id'] = $clienteId;
         $data['csrf_token'] = $this->csrfToken();
         $this->view('patentes/patente_list', $data);
@@ -50,7 +52,7 @@ class PatenteController extends Controller
             $patenteData['id'] = $this->repository->save($patenteData);
             (new PrazoService())->syncPrazosFromPatente($patenteData);
             $conn->commit();
-            $this->redirect(URL_BASE . '/patentes?cliente_id=' . $patenteData['cliente_id']);
+            $this->redirect(URL_BASE . '/patentes');
         } catch (\Throwable $e) {
             if ($this->repository->getConnection()->inTransaction()) {
                 $this->repository->getConnection()->rollBack();
@@ -94,7 +96,7 @@ class PatenteController extends Controller
             $this->repository->update($patenteData, $usuarioId);
             (new PrazoService())->syncPrazosFromPatente($patenteData);
             $conn->commit();
-            $this->redirect(URL_BASE . '/patentes?cliente_id=' . $patenteData['cliente_id']);
+            $this->redirect(URL_BASE . '/patentes');
         } catch (\Throwable $e) {
             if ($this->repository->getConnection()->inTransaction()) {
                 $this->repository->getConnection()->rollBack();

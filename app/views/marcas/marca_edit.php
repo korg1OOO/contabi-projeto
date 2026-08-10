@@ -23,8 +23,8 @@
 
     <div class="card col-lg-8">
         <div class="card-body p-4">
-            <form action="<?= URL_BASE ?>
-<input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">/marcas/atualizar" method="post">
+            <form action="<?= URL_BASE ?>/marcas/atualizar" method="post">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf_token ?? '') ?>">
                 <input type="hidden" name="id" value="<?= $marca['id'] ?>">
                 <input type="hidden" name="cliente_id" value="<?= $marca['cliente_id'] ?>">
 

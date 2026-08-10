@@ -15,7 +15,11 @@ class BuscaColisaoController extends Controller
         $erro = null;
         $repository = new MarcaInpiRepository();
 
-        if ($termo !== '') {
+        $tabelaExiste = $repository->tabelaExiste();
+
+        if (!$tabelaExiste) {
+            $erro = 'A base de marcas do INPI ainda não foi instalada neste banco. Execute a migração do banco antes de importar a RPI.';
+        } elseif ($termo !== '') {
             if ($classeNice < 1 || $classeNice > 45) {
                 $erro = 'Selecione uma classe Nice para realizar a busca.';
             } else {
