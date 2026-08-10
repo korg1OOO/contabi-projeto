@@ -1,5 +1,12 @@
 <?php
 
+$uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$arquivoFisico = __DIR__ . $uri;
+
+if ($uri !== '/' && is_file($arquivoFisico)) {
+    return false;
+}
+
 require_once __DIR__ . '/../app/core/Autoload.php';
 require_once __DIR__ . '/../app/config/Config.php';
 
