@@ -43,37 +43,59 @@
     <?php endif; ?>
 
     <div class="card">
-        <div class="table-responsive">
-            <table class="table table-striped mb-0">
-                <thead>
-                    <tr>
-                        <?php if ($dados): ?>
-                            <?php foreach (array_keys($dados[0]) as $coluna): ?>
-                                <th><?= htmlspecialchars($coluna) ?></th>
-                            <?php endforeach; ?>
-                        <?php endif; ?>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php if (!$dados): ?>
-                        <tr>
-                            <td class="text-center text-muted py-5">
-                                Nenhum registro encontrado para os filtros informados.
-                            </td>
-                        </tr>
+    <div class="table-responsive">
+        <table class="table table-striped mb-0">
+            <thead>
+                <tr>
+                    <?php if ($dados): ?>
+                        <?php foreach (array_keys($dados[0]) as $coluna): ?>
+                            <th><?= htmlspecialchars($coluna) ?></th>
+                        <?php endforeach; ?>
                     <?php endif; ?>
+                </tr>
+            </thead>
 
-                    <?php foreach ($dados as $linha): ?>
-                        <tr>
-                            <?php foreach ($linha as $valor): ?>
-                                <td><?= htmlspecialchars((string) $valor) ?></td>
-                            <?php endforeach; ?>
-                        </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-        </div>
+            <tbody>
+                <?php if (!$dados): ?>
+                    <tr>
+                        <td class="text-center text-muted py-5">
+                            Nenhum registro encontrado para os filtros informados.
+                        </td>
+                    </tr>
+                <?php endif; ?>
+
+                <?php foreach ($dados as $linha): ?>
+                    <tr>
+                        <?php foreach ($linha as $valor): ?>
+                            <?php
+                            $valorExibido = (string) $valor;
+
+                            if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $valorExibido)) {
+                                $data = \DateTime::createFromFormat('Y-m-d', $valorExibido);
+
+                                if ($data) {
+                                    $valorExibido = $data->format('d/m/Y');
+                                }
+                            } elseif (preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $valorExibido)) {
+                                $data = \DateTime::createFromFormat(
+                                    'Y-m-d H:i:s',
+                                    $valorExibido
+                                );
+
+                                if ($data) {
+                                    $valorExibido = $data->format('d/m/Y H:i');
+                                }
+                            }
+                            ?>
+
+                            <td><?= htmlspecialchars($valorExibido) ?></td>
+                        <?php endforeach; ?>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
     </div>
+</div>
 </div>
 </body>
 </html>

@@ -68,15 +68,15 @@
 
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Data de Depósito</label>
-                        <input type="date" name="data_deposito" class="form-control" required>
+                        <input type="text" name="data_deposito" class="form-control" placeholder="dd/mm/aaaa" maxlength="10" pattern="\d{2}/\d{2}/\d{4}" required>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Data de Concessão</label>
-                        <input type="date" name="data_concessao" class="form-control">
+                        <input type="text" name="data_concessao" class="form-control" placeholder="dd/mm/aaaa" maxlength="10" pattern="\d{2}/\d{2}/\d{4}">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Data de Vencimento</label>
-                        <input type="date" name="data_vencimento" class="form-control">
+                        <input type="text" name="data_vencimento" class="form-control" placeholder="dd/mm/aaaa" maxlength="10" pattern="\d{2}/\d{2}/\d{4}">
                     </div>
 
                     <div class="col-12">

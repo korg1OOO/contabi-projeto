@@ -1,8 +1,12 @@
-CREATE DATABASE IF NOT EXISTS db_contabi 
-  DEFAULT CHARACTER SET utf8mb4 
+DROP DATABASE IF EXISTS db_contabi;
+CREATE DATABASE db_contabi
+  DEFAULT CHARACTER SET utf8mb4
   DEFAULT COLLATE utf8mb4_unicode_ci;
 
 USE db_contabi;
+
+SET NAMES utf8mb4;
+SET FOREIGN_KEY_CHECKS = 0;
 
 CREATE TABLE IF NOT EXISTS usuarios (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -96,7 +100,7 @@ CREATE TABLE IF NOT EXISTS prazos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     marca_id INT NULL,
     patente_id INT NULL,
-    tipo ENUM('anuidade', 'renovacao_marca', 'oposicao', 'prorrogacao', 'manifestacao', 'outro') NOT NULL,
+    tipo ENUM('anuidade', 'renovacao_marca', 'oposicao', 'prorrogacao', 'manifestacao', 'vencimento', 'outro') NOT NULL,
     data_vencimento DATE NOT NULL,
     data_alerta_30 DATE NULL,
     data_alerta_15 DATE NULL,
@@ -133,6 +137,7 @@ CREATE TABLE IF NOT EXISTS despachos_rpi (
     INDEX idx_numero_processo (numero_processo),
     INDEX idx_numero_revista (numero_revista),
     INDEX idx_data_publicacao (data_publicacao),
+    UNIQUE KEY uk_despacho_rpi (numero_revista, numero_processo, codigo_despacho),
     CONSTRAINT fk_despachos_marca 
         FOREIGN KEY (marca_id) REFERENCES marcas(id) 
         ON DELETE SET NULL ON UPDATE CASCADE,
@@ -213,18 +218,18 @@ CREATE TABLE IF NOT EXISTS marcas_inpi (
 
 CREATE TABLE IF NOT EXISTS classes_nice (
     classe INT PRIMARY KEY,
-    descricao VARCHAR(255) NOT NULL
+    descricao TEXT NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 /*Administrador (senha: Admin@123)*/
-INSERT INTO usuarios (nome, cpf, email, telefone, senha, perfil, ativo) VALUES
+INSERT IGNORE INTO usuarios (nome, cpf, email, telefone, senha, perfil, ativo) VALUES
 ('Admin Contabi', '00000000000', 'admin@contabi.com', '(45) 99999-0000', 
- '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'administrador', TRUE);
+ '$2y$12$lqQXW24gr1PPn7wDJxTDbuC/BDtRwzmEqzDdnosxrctexS7RHRJYy', 'administrador', TRUE);
 
 /*Consultor (senha: Consultor@123)*/
-INSERT INTO usuarios (nome, cpf, email, telefone, senha, perfil, ativo) VALUES
+INSERT IGNORE INTO usuarios (nome, cpf, email, telefone, senha, perfil, ativo) VALUES
 ('Enzo Feldman', '12345678901', 'enzo@contabi.com', '(45) 99988-7766', 
- '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'consultor', TRUE);
+ '$2y$12$dRSiLHGuUW9V4uxNO6OyJ.g9tLedFWHgA75zv60gbCnHBElTsJbbe', 'consultor', TRUE);
 
 INSERT INTO classes_nice (classe, descricao) VALUES
 (1, 'Produtos químicos para uso industrial, científico e fotográfico, bem como para agricultura, horticultura e silvicultura; resinas artificiais não processadas, plásticos não processados; adubos; composições extintoras de incêndio; preparações para temperar e soldar metais; substâncias químicas para preservar alimentos; matérias tanantes; adesivos (colas) para uso industrial'),
@@ -271,7 +276,8 @@ INSERT INTO classes_nice (classe, descricao) VALUES
 (42, 'Serviços científicos e tecnológicos e serviços de pesquisa e concepção a eles relacionados; serviços de análise industrial e de pesquisa industrial; concepção e desenvolvimento de computadores e de software'),
 (43, 'Serviços de restauração (alimentação); hospedagem temporária'),
 (44, 'Serviços médicos; serviços veterinários; serviços de higiene e de beleza para seres humanos ou animais; serviços de agricultura, horticultura e silvicultura'),
-(45, 'Serviços jurídicos; serviços de segurança para a proteção de bens e indivíduos; serviços pessoais e sociais prestados por terceiros para satisfazer necessidades individuais');
+(45, 'Serviços jurídicos; serviços de segurança para a proteção de bens e indivíduos; serviços pessoais e sociais prestados por terceiros para satisfazer necessidades individuais')
+ON DUPLICATE KEY UPDATE descricao = VALUES(descricao);
 CREATE TABLE IF NOT EXISTS relatorios_automaticos (
     id INT AUTO_INCREMENT PRIMARY KEY,
     usuario_id INT NOT NULL,
@@ -285,5 +291,3 @@ CREATE TABLE IF NOT EXISTS relatorios_automaticos (
     INDEX idx_relatorios_automaticos_criado (criado),
     UNIQUE KEY uk_relatorio_automatico_periodo (usuario_id, periodo_inicial, periodo_final)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
-
-ALTER TABLE despachos_rpi ADD UNIQUE KEY uk_despacho_rpi (numero_revista, numero_processo, codigo_despacho);

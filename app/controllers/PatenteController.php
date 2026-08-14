@@ -131,9 +131,9 @@ class PatenteController extends Controller
             'numero_processo' => trim($_POST['numero_processo'] ?? ''),
             'titular' => trim($_POST['titular'] ?? ''),
             'status' => trim($_POST['status'] ?? 'Depositada'),
-            'data_deposito' => trim($_POST['data_deposito'] ?? ''),
-            'data_concessao' => $nullable('data_concessao'),
-            'data_vencimento' => $nullable('data_vencimento'),
+            'data_deposito' => $this->dataParaBanco($_POST['data_deposito'] ?? '') ?? '',
+            'data_concessao' => $this->dataParaBanco($_POST['data_concessao'] ?? ''),
+            'data_vencimento' => $this->dataParaBanco($_POST['data_vencimento'] ?? ''),
             'tipo_patente' => $nullable('tipo_patente'),
             'inventores' => $nullable('inventores'),
             'resumo' => $nullable('resumo'),
@@ -143,4 +143,21 @@ class PatenteController extends Controller
             'observacoes' => $nullable('observacoes')
         ];
     }
+    private function dataParaBanco(?string $data): ?string
+    {
+        $data = trim((string)$data);
+        if ($data === '') {
+            return null;
+        }
+
+        $obj = \DateTime::createFromFormat('!d/m/Y', $data);
+        $erros = \DateTime::getLastErrors();
+
+        if (!$obj || ($erros !== false && ($erros['warning_count'] > 0 || $erros['error_count'] > 0))) {
+            throw new \InvalidArgumentException('Data inválida. Use o formato dd/mm/aaaa.');
+        }
+
+        return $obj->format('Y-m-d');
+    }
+
 }

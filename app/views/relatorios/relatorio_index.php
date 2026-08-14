@@ -76,22 +76,30 @@ $relatorios = [
                             </div>
 
                             <div class="col-6">
-                                <input
-                                    type="date"
-                                    name="data_inicial"
-                                    class="form-control"
-                                    title="Data inicial"
-                                >
-                            </div>
+    <input
+        type="text"
+        name="data_inicial"
+        class="form-control"
+        title="Data inicial"
+        placeholder="dd/mm/aaaa"
+        maxlength="10"
+        inputmode="numeric"
+        pattern="\d{2}/\d{2}/\d{4}"
+    >
+</div>
 
-                            <div class="col-6">
-                                <input
-                                    type="date"
-                                    name="data_final"
-                                    class="form-control"
-                                    title="Data final"
-                                >
-                            </div>
+<div class="col-6">
+    <input
+        type="text"
+        name="data_final"
+        class="form-control"
+        title="Data final"
+        placeholder="dd/mm/aaaa"
+        maxlength="10"
+        inputmode="numeric"
+        pattern="\d{2}/\d{2}/\d{4}"
+    >
+</div>
 
                             <div class="col-12 d-grid">
                                 <button class="btn btn-primary">Gerar relatório</button>

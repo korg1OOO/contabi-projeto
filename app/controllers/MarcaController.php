@@ -132,9 +132,9 @@ class MarcaController extends Controller
             'titular' => trim($_POST['titular'] ?? ''),
             'classe_nice' => (int)($_POST['classe_nice'] ?? 0),
             'status' => trim($_POST['status'] ?? 'Em análise'),
-            'data_deposito' => trim($_POST['data_deposito'] ?? ''),
-            'data_concessao' => $nullable('data_concessao'),
-            'data_vencimento' => $nullable('data_vencimento'),
+            'data_deposito' => $this->dataParaBanco($_POST['data_deposito'] ?? '') ?? '',
+            'data_concessao' => $this->dataParaBanco($_POST['data_concessao'] ?? ''),
+            'data_vencimento' => $this->dataParaBanco($_POST['data_vencimento'] ?? ''),
             'data_proxima_anuidade' => $nullable('data_proxima_anuidade'),
             'data_renovacao' => $nullable('data_renovacao'),
             'data_oposicao' => $nullable('data_oposicao'),
@@ -144,4 +144,21 @@ class MarcaController extends Controller
             'observacoes' => $nullable('observacoes')
         ];
     }
+    private function dataParaBanco(?string $data): ?string
+    {
+        $data = trim((string)$data);
+        if ($data === '') {
+            return null;
+        }
+
+        $obj = \DateTime::createFromFormat('!d/m/Y', $data);
+        $erros = \DateTime::getLastErrors();
+
+        if (!$obj || ($erros !== false && ($erros['warning_count'] > 0 || $erros['error_count'] > 0))) {
+            throw new \InvalidArgumentException('Data inválida. Use o formato dd/mm/aaaa.');
+        }
+
+        return $obj->format('Y-m-d');
+    }
+
 }

@@ -61,15 +61,15 @@
 
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Data de Depósito</label>
-                        <input type="date" name="data_deposito" class="form-control" value="<?= $marca['data_deposito'] ?>" required>
+                        <input type="text" name="data_deposito" class="form-control" placeholder="dd/mm/aaaa" maxlength="10" pattern="\d{2}/\d{2}/\d{4}" value="<?= !empty($marca['data_deposito']) ? date('d/m/Y', strtotime($marca['data_deposito'])) : '' ?>" required>
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Data de Concessão</label>
-                        <input type="date" name="data_concessao" class="form-control" value="<?= $marca['data_concessao'] ?? '' ?>">
+                        <input type="text" name="data_concessao" class="form-control" placeholder="dd/mm/aaaa" maxlength="10" pattern="\d{2}/\d{2}/\d{4}" value="<?= !empty($marca['data_concessao']) ? date('d/m/Y', strtotime($marca['data_concessao'])) : '' ?>">
                     </div>
                     <div class="col-md-4">
                         <label class="form-label fw-semibold">Data de Vencimento</label>
-                        <input type="date" name="data_vencimento" class="form-control" value="<?= $marca['data_vencimento'] ?? '' ?>">
+                        <input type="text" name="data_vencimento" class="form-control" placeholder="dd/mm/aaaa" maxlength="10" pattern="\d{2}/\d{2}/\d{4}" value="<?= !empty($marca['data_vencimento']) ? date('d/m/Y', strtotime($marca['data_vencimento'])) : '' ?>">
                     </div>
                 </div>
 
