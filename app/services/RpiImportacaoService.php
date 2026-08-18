@@ -9,6 +9,8 @@ use app\repositories\NotificacaoRepository;
 use app\repositories\PatenteRepository;
 use RuntimeException;
 use SimpleXMLElement;
+use Smalot\PdfParser\Config;
+use Smalot\PdfParser\Parser;
 use XMLReader;
 use ZipArchive;
 
@@ -38,10 +40,14 @@ class RpiImportacaoService
 
             if ($tipo === 'marcas') {
                 $xml = $this->selecionarArquivo($arquivos, ['xml']);
-                if (!$xml) {
-                    throw new RuntimeException('O arquivo de marcas deve conter um XML oficial da RPI.');
+                $txt = $this->selecionarArquivo($arquivos, ['txt']);
+                if ($xml) {
+                    $resultado = array_merge($resultado, $this->importarMarcas($xml, $usuarioId, $numeroInformado, $dataInformada));
+                } elseif ($txt) {
+                    $resultado = array_merge($resultado, $this->importarMarcasTexto($txt, $usuarioId, $numeroInformado, $dataInformada));
+                } else {
+                    throw new RuntimeException('O arquivo de marcas deve conter XML ou texto extraível de um PDF oficial da RPI.');
                 }
-                $resultado = array_merge($resultado, $this->importarMarcas($xml, $usuarioId, $numeroInformado, $dataInformada));
             } elseif ($tipo === 'patentes') {
                 $xml = $this->selecionarArquivo($arquivos, ['xml']);
                 $txt = $this->selecionarArquivo($arquivos, ['txt']);
@@ -71,38 +77,130 @@ class RpiImportacaoService
     private function prepararArquivos(string $arquivo, string $nomeOriginal, array &$temporarios): array
     {
         $extensao = strtolower(pathinfo($nomeOriginal, PATHINFO_EXTENSION));
+
         if (in_array($extensao, ['xml', 'txt'], true)) {
             return [$arquivo];
         }
+
+        if ($extensao === 'pdf') {
+            return [$this->extrairTextoPdf($arquivo, $temporarios)];
+        }
+
         if ($extensao !== 'zip') {
-            throw new RuntimeException('Envie um arquivo ZIP, XML ou TXT.');
+            throw new RuntimeException('Envie um arquivo ZIP, XML, TXT ou PDF.');
         }
+
         if (!class_exists(ZipArchive::class)) {
-            throw new RuntimeException('A extensão ZIP não está disponível no servidor. Extraia o arquivo e envie o XML ou TXT diretamente.');
+            throw new RuntimeException('A extensão ZIP não está disponível no servidor.');
         }
+
         $diretorio = sys_get_temp_dir() . '/contabi-rpi-' . bin2hex(random_bytes(6));
         if (!mkdir($diretorio, 0777, true) && !is_dir($diretorio)) {
             throw new RuntimeException('Não foi possível preparar o arquivo enviado.');
         }
         $temporarios[] = $diretorio;
+
         $zip = new ZipArchive();
         if ($zip->open($arquivo) !== true) {
             throw new RuntimeException('Não foi possível abrir o arquivo ZIP.');
         }
         $zip->extractTo($diretorio);
         $zip->close();
+
         $arquivos = [];
-        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($diretorio, \FilesystemIterator::SKIP_DOTS));
+        $iterator = new \RecursiveIteratorIterator(
+            new \RecursiveDirectoryIterator($diretorio, \FilesystemIterator::SKIP_DOTS)
+        );
+
         foreach ($iterator as $item) {
             if (!$item->isFile()) {
                 continue;
             }
+
             $ext = strtolower($item->getExtension());
             if (in_array($ext, ['xml', 'txt'], true)) {
                 $arquivos[] = $item->getPathname();
+            } elseif ($ext === 'pdf') {
+                $arquivos[] = $this->extrairTextoPdf($item->getPathname(), $temporarios);
             }
         }
+
+        if (!$arquivos) {
+            throw new RuntimeException('O ZIP não contém XML, TXT ou PDF processável.');
+        }
+
         return $arquivos;
+    }
+
+    private function extrairTextoPdf(string $arquivo, array &$temporarios): string
+    {
+        $tamanhoMaximoPdf = 30 * 1024 * 1024;
+        $tamanho = filesize($arquivo);
+
+        if ($tamanho !== false && $tamanho > $tamanhoMaximoPdf) {
+            throw new RuntimeException(
+                'O PDF enviado é muito grande para ser processado diretamente. ' .
+                'Para revistas extensas, utilize o arquivo oficial em XML, TXT ou ZIP.'
+            );
+        }
+
+        if (!class_exists(Parser::class)) {
+            throw new RuntimeException(
+                'O leitor de PDF não está disponível. Execute composer install.'
+            );
+        }
+
+        try {
+            $config = new Config();
+            $config->setRetainImageContent(false);
+            $config->setDecodeMemoryLimit(1000000);
+
+            $parser = new Parser([], $config);
+            $pdf = $parser->parseFile($arquivo);
+            $texto = $pdf->getText();
+
+            unset($pdf, $parser);
+
+            if (function_exists('gc_collect_cycles')) {
+                gc_collect_cycles();
+            }
+        } catch (\Throwable $e) {
+            throw new RuntimeException(
+                'Não foi possível ler o PDF enviado. ' .
+                'Para revistas muito extensas, utilize XML, TXT ou ZIP.'
+            );
+        }
+
+        $texto = trim(
+            str_replace(
+                ["\r\n", "\r"],
+                "\n",
+                $texto
+            )
+        );
+
+        if ($texto === '') {
+            throw new RuntimeException(
+                'O PDF não possui texto extraível. ' .
+                'Se ele for composto apenas por imagens, utilize outro arquivo oficial da RPI.'
+            );
+        }
+
+        $temporario =
+            sys_get_temp_dir() .
+            '/contabi-rpi-pdf-' .
+            bin2hex(random_bytes(8)) .
+            '.txt';
+
+        if (file_put_contents($temporario, $texto) === false) {
+            throw new RuntimeException(
+                'Não foi possível preparar o texto extraído do PDF.'
+            );
+        }
+
+        $temporarios[] = $temporario;
+
+        return $temporario;
     }
 
     private function selecionarArquivo(array $arquivos, array $extensoes): ?string
@@ -206,6 +304,129 @@ class RpiImportacaoService
             'numero_revista' => $numeroRevista,
             'data_publicacao' => $dataPublicacao
         ];
+    }
+
+    private function importarMarcasTexto(string $arquivo, int $usuarioId, ?string $numeroInformado, ?string $dataInformada): array
+    {
+        $conteudo = file_get_contents($arquivo);
+        if ($conteudo === false) {
+            throw new RuntimeException('Não foi possível ler o texto da RPI de marcas.');
+        }
+
+        if (function_exists('mb_check_encoding') && !mb_check_encoding($conteudo, 'UTF-8')) {
+            $conteudo = mb_convert_encoding($conteudo, 'UTF-8', 'Windows-1252,ISO-8859-1');
+        }
+
+        $numeroRevista = $numeroInformado;
+        $dataPublicacao = $dataInformada;
+
+        if (!$numeroRevista && preg_match('/(?:RPI|Revista)[^\d]{0,30}(\d{3,5})/iu', $conteudo, $m)) {
+            $numeroRevista = $m[1];
+        }
+        if (!$dataPublicacao && preg_match('/\b(\d{2}\/\d{2}\/\d{4})\b/u', $conteudo, $m)) {
+            $dataPublicacao = $this->dataBanco($m[1]);
+        }
+        if (!$numeroRevista || !$dataPublicacao) {
+            throw new RuntimeException('Não foi possível identificar o número ou a data da revista no PDF. Informe esses dados no formulário.');
+        }
+
+        $linhas = preg_split('/\R/u', $conteudo) ?: [];
+        $marcaRepo = new MarcaRepository();
+        $despachos = 0;
+        $duplicados = 0;
+        $processados = [];
+
+        foreach ($linhas as $indice => $linha) {
+            if (!preg_match_all('/\b\d{9}\b/u', $linha, $matches)) {
+                continue;
+            }
+
+            foreach ($matches[0] as $numeroProcesso) {
+                $marca = $marcaRepo->findByNumeroProcessoAndUsuario($numeroProcesso, $usuarioId);
+                if (!$marca) {
+                    continue;
+                }
+
+                $inicio = max(0, $indice - 2);
+                $bloco = implode("\n", array_slice($linhas, $inicio, 11));
+                [$codigo, $descricao] = $this->extrairDespachoTexto($bloco, $numeroProcesso);
+
+                if ($codigo === '' && $descricao === '') {
+                    continue;
+                }
+
+                $chave = $numeroProcesso . '|' . $codigo . '|' . $descricao;
+                if (isset($processados[$chave])) {
+                    continue;
+                }
+                $processados[$chave] = true;
+
+                $dados = $this->dadosDespacho(
+                    $numeroRevista,
+                    $dataPublicacao,
+                    $numeroProcesso,
+                    $codigo,
+                    $descricao,
+                    (int)$marca['id'],
+                    null
+                );
+
+                if ($this->despachoRepo->existe($dados)) {
+                    $duplicados++;
+                    continue;
+                }
+
+                $this->despachoRepo->save($dados);
+                $this->notificar($dados, $usuarioId);
+                $despachos++;
+            }
+        }
+
+        return [
+            'despachos' => $despachos,
+            'marcas_indexadas' => 0,
+            'duplicados' => $duplicados,
+            'numero_revista' => $numeroRevista,
+            'data_publicacao' => $dataPublicacao
+        ];
+    }
+
+    private function extrairDespachoTexto(string $bloco, string $numeroProcesso): array
+    {
+        $codigo = '';
+        $descricao = '';
+
+        foreach ([
+            '/(?:c[oó]digo\s*(?:do\s*)?despacho|despacho)\s*[:\-]?\s*([0-9A-Z.\-\/]{1,30})/iu',
+            '/\[([0-9A-Z.\-\/]{1,30})\]/iu'
+        ] as $padrao) {
+            if (preg_match($padrao, $bloco, $m)) {
+                $codigo = trim($m[1]);
+                break;
+            }
+        }
+
+        if (preg_match('/(?:descri[cç][aã]o|nome\s*do\s*despacho)\s*[:\-]\s*(.+)$/imu', $bloco, $m)) {
+            $descricao = trim(preg_replace('/\s+/u', ' ', $m[1]));
+        }
+
+        if ($descricao === '') {
+            foreach (preg_split('/\R/u', $bloco) ?: [] as $linha) {
+                $linha = trim(preg_replace('/\s+/u', ' ', $linha));
+                if ($linha === '' || str_contains($linha, $numeroProcesso)) {
+                    continue;
+                }
+                if ($codigo !== '' && str_contains($linha, $codigo)) {
+                    $resto = trim(str_replace($codigo, '', $linha), " :-\t");
+                    if (mb_strlen($resto) >= 8) {
+                        $descricao = $resto;
+                        break;
+                    }
+                }
+            }
+        }
+
+        return [$codigo, $descricao];
     }
 
     private function importarPatentesXml(string $arquivo, int $usuarioId, ?string $numeroInformado, ?string $dataInformada): array

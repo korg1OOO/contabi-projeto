@@ -40,29 +40,85 @@ class DocumentoController extends Controller
     }
 
     public function salvar()
-    {
-        $this->autenticacaoRequired();
-        $this->validarCsrf();
-        if (!isset($_FILES['arquivo']) || $_FILES['arquivo']['error'] !== UPLOAD_ERR_OK) {
-            $this->redirect(URL_BASE . '/documentos/cadastrar?erro=arquivo');
-        }
-        try {
-            $nomeSalvo = (new UploadService())->upload($_FILES['arquivo']);
-            $this->repository->salvar([
-                'marca_id' => $this->idOuNull($_POST['marca_id'] ?? null),
-                'patente_id' => $this->idOuNull($_POST['patente_id'] ?? null),
-                'cliente_id' => $this->idOuNull($_POST['cliente_id'] ?? null),
-                'nome_arquivo' => basename($_FILES['arquivo']['name']),
-                'caminho_arquivo' => $nomeSalvo,
-                'tipo' => $_POST['tipo'] ?? 'outro',
-                'tamanho_bytes' => (int)$_FILES['arquivo']['size'],
-                'uploaded_by' => (int)$this->usuarioLogado()['id']
-            ]);
-            $this->redirect(URL_BASE . '/documentos?salvo=1');
-        } catch (\Exception $e) {
-            $this->redirect(URL_BASE . '/documentos/cadastrar?erro=upload');
-        }
+{
+    $this->autenticacaoRequired();
+    $this->validarCsrf();
+
+    if (!isset($_FILES['arquivo'])) {
+        $_SESSION['erro_documento'] =
+            'Nenhum arquivo foi recebido pelo servidor.';
+
+        $this->redirect(
+            URL_BASE . '/documentos/cadastrar'
+        );
     }
+
+    $nomeSalvo = null;
+
+    try {
+        $uploadService = new UploadService();
+
+        $nomeSalvo = $uploadService->upload(
+            $_FILES['arquivo']
+        );
+
+        $salvou = $this->repository->salvar([
+            'marca_id' =>
+                $this->idOuNull($_POST['marca_id'] ?? null),
+
+            'patente_id' =>
+                $this->idOuNull($_POST['patente_id'] ?? null),
+
+            'cliente_id' =>
+                $this->idOuNull($_POST['cliente_id'] ?? null),
+
+            'nome_arquivo' =>
+                basename($_FILES['arquivo']['name']),
+
+            'caminho_arquivo' =>
+                $nomeSalvo,
+
+            'tipo' =>
+                $_POST['tipo'] ?? 'outro',
+
+            'tamanho_bytes' =>
+                (int) $_FILES['arquivo']['size'],
+
+            'uploaded_by' =>
+                (int) $this->usuarioLogado()['id']
+        ]);
+
+        if (!$salvou) {
+            throw new \Exception(
+                'Não foi possível registrar o documento no banco de dados.'
+            );
+        }
+
+        $this->redirect(
+            URL_BASE . '/documentos?salvo=1'
+        );
+    } catch (\Throwable $e) {
+        if ($nomeSalvo !== null) {
+            $arquivoFisico =
+                UPLOAD_PATH
+                . DIRECTORY_SEPARATOR
+                . $nomeSalvo;
+
+            if (is_file($arquivoFisico)) {
+                @unlink($arquivoFisico);
+            }
+        }
+
+        $_SESSION['erro_documento'] =
+            DEV_ENVIRONMENT
+                ? $e->getMessage()
+                : 'Não foi possível enviar o documento.';
+
+        $this->redirect(
+            URL_BASE . '/documentos/cadastrar'
+        );
+    }
+}
 
     public function baixar()
     {
